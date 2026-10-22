@@ -79,7 +79,7 @@ export default function AddChooseTypePage() {
   return (
     <AppShell
       title="What are you identifying?"
-      subtitle="Choose whether to create one part label or one box label."
+      subtitle="Create a part tag, a box tag, or labels for a list of parts."
       backHref="/"
       focusedForm
     >
@@ -121,6 +121,18 @@ export default function AddChooseTypePage() {
       )}
 
       <div className="flex flex-col gap-3">
+        <button type="button" onClick={() => {
+          startOrUpdateNewEntryDraft(() => ({
+            kind: "new-entry", isList: true, recordType: "individual", stage: "list",
+            origin: { carName: "", carNumber: "", mainLocation: "", subLocation: "", level3: "" }, contents: [],
+          }));
+          router.push("/add/list");
+        }} className="w-full text-left rounded-lg bg-white hover:bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0"><Tag className="w-5 h-5 text-emerald-700" /></div>
+            <div><div className="font-bold">Add a list</div><div className="text-sm text-slate-600 mt-0.5">Select catalogue parts and print their labels together.</div></div>
+          </div><ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
+        </button>
         <button
           type="button"
           onClick={() => handleSelectType("individual")}

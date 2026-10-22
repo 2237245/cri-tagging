@@ -12,6 +12,7 @@ import {
   matchSeedStorageAddress,
   STORAGE_ADDRESSES,
 } from "@/lib/seeds";
+import { rackIsFull, rackOccupancy, SAMPLE_RACK_CAPACITIES } from "@/lib/workflow";
 import { StorageAddress } from "@/lib/types";
 
 function uniqueStrings(arr: Array<string | undefined>): string[] {
@@ -25,6 +26,7 @@ function StorageFormContent() {
   const isEditMode = searchParams.get("mode") === "edit";
 
   const {
+    records,
     getRecordById,
     activeDraft,
     lastUsedStorage,
@@ -132,6 +134,7 @@ function StorageFormContent() {
       gridRowOrContainer &&
       (space === "Container" || gridColumn) &&
       rackOptions.length === 1 &&
+      !rackIsFull(records, { space: "Inside", rack: rackOptions[0] }, params.id) &&
       !rack
     ) {
       setRack(rackOptions[0]);
@@ -176,6 +179,7 @@ function StorageFormContent() {
     rackLevel: rack ? rackLevel || undefined : undefined,
   };
 
+  const selectedRackFull = rackIsFull(records, currentCandidate, record.id);
   const matchedCompleteAddress = matchSeedStorageAddress(currentCandidate);
 
   const isUnchangedInEditMode =
@@ -213,6 +217,10 @@ function StorageFormContent() {
   };
 
   const handleRackChange = (val: string) => {
+    if (rackIsFull(records, { space: "Inside", rack: val }, record.id)) {
+      setError(`${val} is full. Choose an available rack or a location without a rack.`);
+      return;
+    }
     setError(null);
     setRack(val);
     setRackColumn("");
@@ -226,6 +234,10 @@ function StorageFormContent() {
   };
 
   const handleApplyLastUsed = (addr: StorageAddress) => {
+    if (rackIsFull(records, addr, record.id)) {
+      setError(`${addr.rack} is full. Choose another location.`);
+      return;
+    }
     setError(null);
     setBuilding(addr.building);
     setSpace(addr.space);
@@ -243,9 +255,16 @@ function StorageFormContent() {
       return;
     }
 
+    if (selectedRackFull) {
+      setError(`${rack} is full. Choose an available rack or a location without a rack.`);
+      return;
+    }
     if (isEditMode) {
       if (isUnchangedInEditMode) return;
-      commitStorageEdit(record.id, matchedCompleteAddress);
+      if (!commitStorageEdit(record.id, matchedCompleteAddress)) {
+        setError("This rack is full. Choose another location.");
+        return;
+      }
       setFlashMessage("Storage location updated", "success");
       router.push(`/records/${record.id}`);
       return;
@@ -283,6 +302,20 @@ function StorageFormContent() {
         </div>
       </div>
 
+      <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4">
+        <h2 className="text-sm font-bold">Rack availability</h2>
+        <p className="text-xs text-slate-500 mt-1 mb-3">Sample limits · Real rack capacities have not been supplied. A stored box counts as one record.</p>
+        <div className="grid grid-cols-3 gap-2">
+          {Object.entries(SAMPLE_RACK_CAPACITIES).map(([name, capacity]) => {
+            const occupied = rackOccupancy(records, name);
+            const full = occupied >= capacity;
+            return <div key={name} className={`rounded border p-3 ${full ? "border-red-200 bg-red-50 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
+              <p className="text-sm font-bold">{name}</p><p className="text-lg font-bold mt-1">{occupied} / {capacity}</p><p className="text-xs">{full ? "Full" : "Available"}</p>
+            </div>;
+          })}
+        </div>
+        <p className="text-xs text-slate-500 mt-3">Full racks cannot take another record. Outside and container locations have no rack limit.</p>
+      </section>
       {/* Last used location helper (routing mode) */}
       {!isEditMode && lastUsedStorage && (
         <div className="rounded-lg bg-sky-50 border border-sky-200 p-3.5 mb-4 flex items-center justify-between gap-3">
@@ -453,7 +486,7 @@ function StorageFormContent() {
                     <option value="">Select rack...</option>
                     {rackOptions.map((rk) => (
                       <option key={rk} value={rk}>
-                        {rk}
+                        {rk} · {rackOccupancy(records, rk)}/{SAMPLE_RACK_CAPACITIES[rk]} {rackOccupancy(records, rk) >= SAMPLE_RACK_CAPACITIES[rk] ? "(Full)" : "(Available)"}
                       </option>
                     ))}
                   </select>
@@ -532,6 +565,8 @@ function StorageFormContent() {
           </div>
         </div>
 
+        {selectedRackFull && <p role="alert" className="text-sm text-red-700">{rack} is full. Choose another rack or a location without a rack.</p>}
+
         {error && (
           <p role="alert" className="text-xs font-semibold text-red-600">
             {error}
@@ -553,7 +588,7 @@ function StorageFormContent() {
         ) : (
           <button
             type="submit"
-            disabled={!matchedCompleteAddress}
+            disabled={!matchedCompleteAddress || selectedRackFull}
             className="w-full rounded bg-[#dc2626] hover:bg-[#b91c1c] disabled:bg-slate-300 text-white font-semibold py-3 px-4 text-sm inline-flex items-center justify-center gap-2 transition"
           >
             {isEditMode ? (

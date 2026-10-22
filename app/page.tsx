@@ -7,6 +7,7 @@ import {
   ArrowRight,
   ChevronRight,
   ClipboardCheck,
+  FilePlus2,
   FileText,
   Plus,
   Search,
@@ -23,6 +24,8 @@ export default function HomePage() {
   const router = useRouter();
   const {
     records,
+    customParts,
+    role, canReview,
     activeDraft,
     discardActiveDraft,
     getRecordById,
@@ -31,7 +34,7 @@ export default function HomePage() {
 
   const pendingCount = records.filter((r) => r.status === "Pending").length;
 
-  const draftSummary = activeDraft
+  const draftSummary = activeDraft && (activeDraft.kind !== "routing" || canReview)
     ? getDraftSummaryText(activeDraft, (id) => getRecordById(id)?.code)
     : null;
 
@@ -55,7 +58,7 @@ export default function HomePage() {
           <span className="w-2 h-2 rounded-full bg-[#dc2626]" />
           <span>Project Sleeper · Demo</span>
         </div>
-        <span className="text-slate-500">Operator: Demo operator</span>
+        <span className="text-slate-500">Role: {role}</span>
       </div>
 
       {/* Continue draft card (only shown when a draft exists) */}
@@ -119,13 +122,14 @@ export default function HomePage() {
                 Add parts
               </div>
               <div className="text-xs sm:text-sm text-red-50 mt-0.5">
-                Individual part or box
+                Individual part, box, or list
               </div>
             </div>
           </div>
           <ChevronRight className="w-5 h-5 text-white shrink-0" />
         </button>
 
+        {canReview ? (
         <Link
           href="/records?queue=pending"
           className="w-full text-left rounded-lg bg-white hover:bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-3 transition"
@@ -154,6 +158,8 @@ export default function HomePage() {
           <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
         </Link>
 
+        ) : <div className="rounded-lg border border-slate-200 bg-slate-100 p-4 text-sm text-slate-600"><strong>Pending validation</strong><p className="mt-1">Reviewer access required to check and route records.</p></div>}
+
         <Link
           href="/records?focusSearch=1"
           className="w-full text-left rounded-lg bg-white hover:bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-3 transition"
@@ -168,6 +174,33 @@ export default function HomePage() {
               </div>
               <div className="text-xs sm:text-sm text-slate-600 mt-0.5">
                 Search tracking code, part or car
+              </div>
+            </div>
+          </div>
+          <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
+        </Link>
+
+        <Link
+          href="/parts/new"
+          className="w-full text-left rounded-lg bg-white hover:bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-3 transition"
+        >
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-11 h-11 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
+              <FilePlus2 className="w-5 h-5 text-emerald-700" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-display font-bold text-base sm:text-lg text-slate-900 leading-tight">
+                  Create part number
+                </span>
+                {customParts.length > 0 && (
+                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">
+                    {customParts.length} created
+                  </span>
+                )}
+              </div>
+              <div className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                Magic Search, auto-sequence M-XXX-XXXX &amp; suffix
               </div>
             </div>
           </div>

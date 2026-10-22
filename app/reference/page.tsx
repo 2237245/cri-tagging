@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
+  FilePlus2,
   Search,
   Train,
   Warehouse,
@@ -11,14 +14,16 @@ import {
 import { AppShell } from "@/components/AppShell";
 import {
   CARS_BY_MODEL,
-  CATALOGUE_ITEMS,
   formatStorageAddress,
   ORIGIN_TREE,
   STORAGE_ADDRESSES,
 } from "@/lib/seeds";
+import { useDemoStore } from "@/lib/store";
 import { CarName } from "@/lib/types";
 
 export default function ReferenceDataPage() {
+  const { catalogueItems, canReview, verifyCataloguePart, setFlashMessage } =
+    useDemoStore();
   const [selectedModel, setSelectedModel] = useState<CarName>("CHATEAU");
   const [catQuery, setCatQuery] = useState("");
   const [expandedStorage, setExpandedStorage] = useState<
@@ -26,7 +31,7 @@ export default function ReferenceDataPage() {
   >({ Inside: true });
 
   const q = catQuery.trim().toLowerCase();
-  const filteredCatalogue = CATALOGUE_ITEMS.filter((item) => {
+  const filteredCatalogue = catalogueItems.filter((item) => {
     if (!q) return true;
     return (
       item.partNumber.toLowerCase().includes(q) ||
@@ -145,11 +150,21 @@ export default function ReferenceDataPage() {
 
       {/* 3. Parts catalogue */}
       <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4">
-        <h2 className="font-display font-bold text-base text-slate-900 mb-1">
-          Parts catalogue
-        </h2>
+        <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
+          <h2 className="font-display font-bold text-base text-slate-900">
+            Parts catalogue ({catalogueItems.length})
+          </h2>
+          <Link
+            href="/parts/new?returnTo=/reference"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-semibold transition"
+          >
+            <FilePlus2 className="w-3.5 h-3.5" />
+            <span>Create part number</span>
+          </Link>
+        </div>
         <p className="text-xs text-slate-600 mb-3">
-          Curated demonstration catalogue entries scoped by car number.
+          Curated demonstration catalogue entries and any new part numbers
+          created in this browser.
         </p>
 
         <div className="relative mb-3">
@@ -167,23 +182,73 @@ export default function ReferenceDataPage() {
           {filteredCatalogue.map((item) => (
             <div
               key={item.key}
-              className="rounded border border-slate-200 bg-slate-50 p-3 text-xs"
+              className={`rounded border p-3 text-xs ${
+                item.isCustom
+                  ? "border-emerald-300 bg-emerald-50/40"
+                  : "border-slate-200 bg-slate-50"
+              }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-display font-bold text-sm text-sky-900 tabular-nums">
-                  {item.partNumber}
-                </span>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-display font-bold text-sm text-sky-900 tabular-nums">
+                    {item.partNumber}
+                  </span>
+                  {item.isCustom && (
+                    <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold text-[10px] uppercase tracking-wider">
+                      Created in demo
+                    </span>
+                  )}
+                  {item.isCustom && (
+                    <span
+                      className={`px-2 py-0.5 rounded font-semibold text-[10px] ${
+                        item.verifiedBy
+                          ? "bg-sky-100 text-sky-900"
+                          : "bg-amber-100 text-amber-900"
+                      }`}
+                    >
+                      {item.verifiedBy
+                        ? `2nd-person verified (${item.verifiedBy})`
+                        : "Pending 2nd-person check"}
+                    </span>
+                  )}
+                </div>
                 <span className="px-2 py-0.5 rounded bg-white border border-slate-300 font-semibold text-slate-700">
                   Cars:{" "}
-                  {item.cars.length === 4
-                    ? "All four cars"
+                  {item.cars.length > 4
+                    ? `${item.cars.length} cars`
                     : item.cars.join(", ")}
                 </span>
               </div>
               <div className="text-slate-900 font-medium mt-1">
                 {item.description}
               </div>
-              {item.fullDescription !== item.description && (
+              {item.isCustom && (
+                <div className="mt-2 pt-2 border-t border-emerald-200/70 flex items-center justify-between gap-2 flex-wrap text-[11px] text-slate-600">
+                  <span>
+                    UOM: <strong>{item.uom}</strong> · Class:{" "}
+                    <strong>{item.classification}</strong> · Buyer:{" "}
+                    <strong>{item.buyer}</strong> · DNB:{" "}
+                    <strong>{item.dnbType}</strong>
+                  </span>
+                  {canReview && !item.verifiedBy && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        verifyCataloguePart(item.key);
+                        setFlashMessage(
+                          `Verified part number ${item.partNumber}`,
+                          "success"
+                        );
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-semibold"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Verify part (2nd person)</span>
+                    </button>
+                  )}
+                </div>
+              )}
+              {!item.isCustom && item.fullDescription !== item.description && (
                 <div className="text-slate-600 mt-1">
                   {item.fullDescription}
                 </div>

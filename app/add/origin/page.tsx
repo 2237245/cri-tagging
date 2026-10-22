@@ -79,6 +79,7 @@ export default function AddOriginPage() {
     nextContents: ContentEntry[] = contents
   ) => {
     startOrUpdateNewEntryDraft((prev) => ({
+      ...prev,
       kind: "new-entry",
       recordType: prev?.recordType ?? recordType,
       stage: "origin",
@@ -194,24 +195,26 @@ export default function AddOriginPage() {
     }
 
     startOrUpdateNewEntryDraft((prev) => ({
+      ...prev,
       kind: "new-entry",
       recordType: prev?.recordType ?? recordType,
-      stage: "picker",
+      stage: prev?.isList ? "qa" : "picker",
       origin,
       contents: prev?.contents ?? contents,
       searchQuery: prev?.searchQuery ?? "",
     }));
 
-    router.push("/add/parts");
+    router.push(existingNewDraft?.isList ? "/add/qa" : "/add/parts");
   };
 
   return (
     <AppShell
-      title="Where did this part come from?"
+      title={existingNewDraft?.isList ? "Shared place on the car" : "Where did this part come from?"}
       subtitle="Project: Sleeper"
-      stepIndicator="1 of 3 · Origin"
-      stepProgress={1}
-      backHref="/add"
+      stepIndicator={existingNewDraft?.isList ? "2 of 4 · Shared origin" : "1 of 4 · Origin"}
+      stepProgress={existingNewDraft?.isList ? 2 : 1}
+      stepCount={4}
+      backHref={existingNewDraft?.isList ? "/add/list" : "/add"}
       focusedForm
       rightAction={
         <button
@@ -246,6 +249,13 @@ export default function AddOriginPage() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        {existingNewDraft?.isList ? (
+          <div className="rounded-lg bg-white border border-slate-200 p-4">
+            <p className="text-xs uppercase tracking-wide text-slate-500">Car from selected parts</p>
+            <p className="font-bold mt-1">{origin.carName} {origin.carNumber}</p>
+            <p className="text-sm text-slate-600 mt-2">This location will be copied to {recordType === "box" ? "the box" : `all ${contents.length} tags`}.</p>
+          </div>
+        ) : (<>
         {/* Car model */}
         <div className="rounded-lg bg-white border border-slate-200 p-4 space-y-4">
           <div>
@@ -280,22 +290,10 @@ export default function AddOriginPage() {
             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-800 mb-1.5">
               Car number <span className="text-[#dc2626]">*</span>
             </label>
-            <div className="grid grid-cols-2 gap-2">
-              {availableCarNumbers.map((num) => (
-                <button
-                  key={num}
-                  type="button"
-                  onClick={() => handleCarNumberChange(num)}
-                  className={`h-11 rounded border font-display font-bold text-sm tabular-nums transition ${
-                    origin.carNumber === num
-                      ? "bg-slate-900 text-white border-slate-900"
-                      : "bg-white text-slate-800 border-slate-300 hover:bg-slate-50"
-                  }`}
-                >
-                  {num}
-                </button>
-              ))}
-            </div>
+            <select aria-label="Car number" value={origin.carNumber} onChange={(e) => handleCarNumberChange(e.target.value)} className="w-full h-11 px-3 rounded border border-slate-300 bg-white text-sm">
+              <option value="">Select car number…</option>
+              {availableCarNumbers.map((number) => <option key={number} value={number}>{number}</option>)}
+            </select>
             {errors.carNumber && (
               <p className="text-xs font-semibold text-red-600 mt-1">
                 {errors.carNumber}
@@ -303,6 +301,8 @@ export default function AddOriginPage() {
             )}
           </div>
         </div>
+
+        </>)}
 
         {/* Location in car */}
         <div className="rounded-lg bg-white border border-slate-200 p-4 space-y-4">
@@ -416,7 +416,7 @@ export default function AddOriginPage() {
           className="w-full rounded bg-[#dc2626] hover:bg-[#b91c1c] text-white font-semibold py-3 px-4 text-sm inline-flex items-center justify-center gap-2 transition"
         >
           <span>
-            {recordType === "box" ? "Choose contents" : "Choose part"}
+            {existingNewDraft?.isList ? "Continue to QA report" : recordType === "box" ? "Choose contents" : "Choose part"}
           </span>
           <ArrowRight className="w-4 h-4" />
         </button>

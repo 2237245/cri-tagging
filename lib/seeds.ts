@@ -13,8 +13,68 @@ import {
 export const PROJECT_NAME = "Sleeper";
 
 export const CARS_BY_MODEL: Record<CarName, CarNumber[]> = {
-  CHATEAU: ["8201", "8208"],
-  MANOR: ["8301", "8303"],
+  "CHATEAU": [
+    "8201",
+    "8202",
+    "8203",
+    "8205",
+    "8208",
+    "8209",
+    "8211",
+    "8212",
+    "8214",
+    "8215",
+    "8216",
+    "8218",
+    "8219",
+    "8220",
+    "8221",
+    "8223",
+    "8224",
+    "8228",
+    "8229"
+  ],
+  "MANOR": [
+    "8301",
+    "8302",
+    "8303",
+    "8305",
+    "8306",
+    "8307",
+    "8308",
+    "8309",
+    "8310",
+    "8311",
+    "8312",
+    "8313",
+    "8314",
+    "8315",
+    "8316",
+    "8317",
+    "8318",
+    "8319",
+    "8320",
+    "8321",
+    "8322",
+    "8324",
+    "8325",
+    "8326",
+    "8327",
+    "8328",
+    "8329",
+    "8330",
+    "8331",
+    "8332",
+    "8333",
+    "8334",
+    "8335",
+    "8336",
+    "8337",
+    "8338",
+    "8339",
+    "8341",
+    "8342"
+  ]
 };
 
 export interface OriginNode {
@@ -76,97 +136,648 @@ export const MAIN_LOCATION_TOKENS: Record<MainLocation, string> = {
   "Battery Box": "BB-A",
 };
 
+// Copied from tracking-system-v20-copy.xlsm, BOM!A2:D343.
+// 323 car rows grouped by part number; 19 car-0 supply rows excluded.
+// Trim outer whitespace in part numbers; preserve descriptions and car membership.
 export const CATALOGUE_ITEMS: CatalogueItem[] = [
   {
-    key: "P01",
-    partNumber: "M-380-2349-U",
-    description: "Filling piping lower casing, A-end, right side",
-    fullDescription:
-      "Filling piping lower casing, A-end, right side, HEP1, 42.5 × 11 in with drain hole (Used).",
-    cars: ["8201"],
+    "key": "BOM-001",
+    "partNumber": "M-380-2348-U",
+    "description": "FILLING PIPING LOWER CASING, A-END, LEFT SIDE, HEP1, 42.5X11 IN WITH DRAIN HOLE (Used)",
+    "fullDescription": "FILLING PIPING LOWER CASING, A-END, LEFT SIDE, HEP1, 42.5X11 IN WITH DRAIN HOLE (Used)",
+    "cars": [
+      "8201"
+    ]
   },
   {
-    key: "P02",
-    partNumber: "M-380-2353-U",
-    description: "Filling piping upper casing rectangular plate, A-end, left side",
-    fullDescription:
-      "Filling piping upper casing rectangular plate, A-end, left side",
-    cars: ["8201"],
+    "key": "P01",
+    "partNumber": "M-380-2349-U",
+    "description": "FILLING PIPING LOWER CASING, A-END, RIGHT SIDE, HEP1, 42.5X11 IN WITH DRAIN HOLE (Used)",
+    "fullDescription": "FILLING PIPING LOWER CASING, A-END, RIGHT SIDE, HEP1, 42.5X11 IN WITH DRAIN HOLE (Used)",
+    "cars": [
+      "8201"
+    ]
   },
   {
-    key: "P03",
-    partNumber: "M-380-2359-U",
-    description: "Water tank casing front cap, A-end",
-    fullDescription: "Water tank casing front cap, A-end, 26 in diameter (Used).",
-    cars: ["8201"],
+    "key": "P04",
+    "partNumber": "M-380-2350-U",
+    "description": "FILLING PIPING UPPER CASING, A-END, LEFT SIDE, HEP1, 42.5X11 IN (Used)",
+    "fullDescription": "FILLING PIPING UPPER CASING, A-END, LEFT SIDE, HEP1, 42.5X11 IN (Used)",
+    "cars": [
+      "8201"
+    ]
   },
   {
-    key: "P04",
-    partNumber: "M-380-2350-U",
-    description: "Filling piping upper casing, A-end, left side",
-    fullDescription: "Filling piping upper casing, A-end, left side",
-    cars: ["8201"],
+    "key": "BOM-004",
+    "partNumber": "M-380-2351-U",
+    "description": "FILLING PIPING UPPER CASING, A-END, RIGHT SIDE, HEP1, 42.5X11 IN (Used)",
+    "fullDescription": "FILLING PIPING UPPER CASING, A-END, RIGHT SIDE, HEP1, 42.5X11 IN (Used)",
+    "cars": [
+      "8201"
+    ]
   },
   {
-    key: "P05",
-    partNumber: "M-380-2377-U",
-    description: "Water tank casing end-cap receiver plate, B-end",
-    fullDescription: "Water tank casing end-cap receiver plate, B-end",
-    cars: ["8201"],
+    "key": "BOM-005",
+    "partNumber": "M-380-2352-U",
+    "description": "FILLING PIPING UPPER CASING RECTANGULAR PLATE, A-END, RIGHT SIDE, HEP1 (Used)",
+    "fullDescription": "FILLING PIPING UPPER CASING RECTANGULAR PLATE, A-END, RIGHT SIDE, HEP1 (Used)",
+    "cars": [
+      "8201"
+    ]
   },
   {
-    key: "P06",
-    partNumber: "M-380-2367-U",
-    description: "Water tank casing, Tank 2, 139 inches long",
-    fullDescription: "Water tank casing, Tank 2, 139 inches long",
-    cars: ["8201"],
+    "key": "P02",
+    "partNumber": "M-380-2353-U",
+    "description": "FILLING PIPING UPPER CASING RECTANGULAR PLATE, A-END, LEFT SIDE, HEP1 (Used)",
+    "fullDescription": "FILLING PIPING UPPER CASING RECTANGULAR PLATE, A-END, LEFT SIDE, HEP1 (Used)",
+    "cars": [
+      "8201"
+    ]
   },
   {
-    key: "P07",
-    partNumber: "M-130-0409",
-    description: "Brake application valve, E-3",
-    fullDescription: "Brake application valve, E-3",
-    cars: ["8201", "8208", "8301", "8303"],
+    "key": "BOM-007",
+    "partNumber": "M-380-2354-U",
+    "description": "FILLING PIPING LEFT SIDE CASING,  8 HOLES, A-END, LEFT SIDE, HEP1, 42.5X11 IN (Used)",
+    "fullDescription": "FILLING PIPING LEFT SIDE CASING,  8 HOLES, A-END, LEFT SIDE, HEP1, 42.5X11 IN (Used)",
+    "cars": [
+      "8201"
+    ]
   },
   {
-    key: "P08",
-    partNumber: "M-130-0410",
-    description: "Emergency brake conductor valve, B-3-B",
-    fullDescription: "Emergency brake conductor valve, B-3-B",
-    cars: ["8201", "8208", "8301", "8303"],
+    "key": "BOM-008",
+    "partNumber": "M-380-2355-U",
+    "description": "FILLING PIPING RIGHT SIDE CASING, 8 HOLES, A-END, LEFT SIDE, HEP1, 42.5X11 IN (Used)",
+    "fullDescription": "FILLING PIPING RIGHT SIDE CASING, 8 HOLES, A-END, LEFT SIDE, HEP1, 42.5X11 IN (Used)",
+    "cars": [
+      "8201"
+    ]
   },
   {
-    key: "P09",
-    partNumber: "M-130-0383",
-    description: "Brake-system supply tank, HEP 1",
-    fullDescription: "Brake-system supply tank, HEP 1",
-    cars: ["8201", "8208", "8301", "8303"],
+    "key": "BOM-009",
+    "partNumber": "M-380-2356-U",
+    "description": "FILLING PIPING RIGHT SIDE CASING, 8 HOLES, A-END, RIGHT SIDE, HEP1, 42.5X11 IN (Used)",
+    "fullDescription": "FILLING PIPING RIGHT SIDE CASING, 8 HOLES, A-END, RIGHT SIDE, HEP1, 42.5X11 IN (Used)",
+    "cars": [
+      "8201"
+    ]
   },
   {
-    key: "P10",
-    partNumber: "M-380-0710",
-    description: "Air tank for water raising",
-    fullDescription: "Air tank for water raising",
-    cars: ["8201", "8208", "8301", "8303"],
+    "key": "BOM-010",
+    "partNumber": "M-380-2357-U",
+    "description": "FILLING PIPING LEFT SIDE CASING, 5 HOLES, A-END, RIGHT SIDE, HEP1, 42.5x11 IN (Used)",
+    "fullDescription": "FILLING PIPING LEFT SIDE CASING, 5 HOLES, A-END, RIGHT SIDE, HEP1, 42.5x11 IN (Used)",
+    "cars": [
+      "8201"
+    ]
   },
   {
-    key: "P11",
-    partNumber: "M-490-0896",
-    description: "Battery charger, Schaefer",
-    fullDescription: "Battery charger, Schaefer",
-    cars: ["8201", "8208", "8301", "8303"],
+    "key": "BOM-011",
+    "partNumber": "M-380-2358-U",
+    "description": "FILLING PIPING CENTER CASING, LOWER SECTION, A-END, HEP1, 38 IN LG, 26 IN DIAM. (Used)",
+    "fullDescription": "FILLING PIPING CENTER CASING, LOWER SECTION, A-END, HEP1, 38 IN LG, 26 IN DIAM. (Used)",
+    "cars": [
+      "8201"
+    ]
   },
   {
-    key: "P12",
-    partNumber: "M-220-0457-RR",
-    description: "Roomette right armrest cushion, Manor",
-    fullDescription: "Roomette right armrest cushion, Manor",
-    cars: ["8301", "8303"],
+    "key": "P03",
+    "partNumber": "M-380-2359-U",
+    "description": "WATER TANK CASING, FRONT CAP, A-END, HEP1, 26 IN DIAM. (Used)",
+    "fullDescription": "WATER TANK CASING, FRONT CAP, A-END, HEP1, 26 IN DIAM. (Used)",
+    "cars": [
+      "8201"
+    ]
   },
+  {
+    "key": "BOM-013",
+    "partNumber": "M-380-2360-U",
+    "description": "FILLING PIPING CENTER CASING, UPPER SECTION, A-END, HEP1, 38 IN LG, 11IN TALL (Used)",
+    "fullDescription": "FILLING PIPING CENTER CASING, UPPER SECTION, A-END, HEP1, 38 IN LG, 11IN TALL (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-014",
+    "partNumber": "M-380-2361-U",
+    "description": "SQUARE BOX, FILLING PIPING TO CENTER CASING, TOP HALF, A-END, LEFT SIDE, HEP1, 11IN LG (Used)",
+    "fullDescription": "SQUARE BOX, FILLING PIPING TO CENTER CASING, TOP HALF, A-END, LEFT SIDE, HEP1, 11IN LG (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-015",
+    "partNumber": "M-380-2363-U",
+    "description": "SQUARE BOX, FILLING PIPING TO CENTER CASING, BOTTOM HALF, A-END, LEFT SIDE, HEP1, 11IN LG (Used)",
+    "fullDescription": "SQUARE BOX, FILLING PIPING TO CENTER CASING, BOTTOM HALF, A-END, LEFT SIDE, HEP1, 11IN LG (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-016",
+    "partNumber": "M-380-2364-U",
+    "description": "SQUARE BOX, FILLING PIPING TO CENTER CASING, TOP HALF, A-END, RIGHT SIDE, HEP1, 11IN LG (Used)",
+    "fullDescription": "SQUARE BOX, FILLING PIPING TO CENTER CASING, TOP HALF, A-END, RIGHT SIDE, HEP1, 11IN LG (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-017",
+    "partNumber": "M-380-2365-U",
+    "description": "SQUARE BOX, FILLING PIPING TO CENTER CASING, BOTTOM HALF, A-END, RIGHT SIDE, HEP1, 11IN LG (Used)",
+    "fullDescription": "SQUARE BOX, FILLING PIPING TO CENTER CASING, BOTTOM HALF, A-END, RIGHT SIDE, HEP1, 11IN LG (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "P06",
+    "partNumber": "M-380-2367-U",
+    "description": "WATER TANK CASING, TANK 2, HEP1, 139 IN LG (Used)",
+    "fullDescription": "WATER TANK CASING, TANK 2, HEP1, 139 IN LG (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-019",
+    "partNumber": "M-380-2368-U",
+    "description": "WATER TANK CASING, TANK 3 END-CAP RECEIVER, B-END, HEP1 (Used)",
+    "fullDescription": "WATER TANK CASING, TANK 3 END-CAP RECEIVER, B-END, HEP1 (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-020",
+    "partNumber": "M-380-2369-U",
+    "description": "WATER TANK CASING, TANK 3, INTERCONNECTION SECTION RECEIVER, A-END, HEP1 (Used)",
+    "fullDescription": "WATER TANK CASING, TANK 3, INTERCONNECTION SECTION RECEIVER, A-END, HEP1 (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-021",
+    "partNumber": "M-380-2370-U",
+    "description": "WATER TANK CASING, TANK 3, TOP PLATE, A-END, HEP1, 139 IN LG (Used)",
+    "fullDescription": "WATER TANK CASING, TANK 3, TOP PLATE, A-END, HEP1, 139 IN LG (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-022",
+    "partNumber": "M-380-2371-U",
+    "description": "WATER TANK CASING, INTERCONNECTING SECTION 1-2, BOTTOM SECTION, A-END, HEP1, 12.5 IN LG (Used)",
+    "fullDescription": "WATER TANK CASING, INTERCONNECTING SECTION 1-2, BOTTOM SECTION, A-END, HEP1, 12.5 IN LG (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-023",
+    "partNumber": "M-380-2372-U",
+    "description": "WATER TANK CASING, INTERCONNECTING SECTION 1-2, TOP PLATE, A-END, HEP1, 12.5 IN LG (Used)",
+    "fullDescription": "WATER TANK CASING, INTERCONNECTING SECTION 1-2, TOP PLATE, A-END, HEP1, 12.5 IN LG (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-024",
+    "partNumber": "M-380-2373-U",
+    "description": "WATER TANK CASING, INTERCONNECTING SECTION 2-3, BOTTOM SECTION, A-END, HEP1, 27 IN LG (Used)",
+    "fullDescription": "WATER TANK CASING, INTERCONNECTING SECTION 2-3, BOTTOM SECTION, A-END, HEP1, 27 IN LG (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-025",
+    "partNumber": "M-380-2374-U",
+    "description": "WATER TANK CASING, INTERCONNECTING SECTION 2-3, TOP PLATE, A-END, HEP1, 27 IN LG (Used)",
+    "fullDescription": "WATER TANK CASING, INTERCONNECTING SECTION 2-3, TOP PLATE, A-END, HEP1, 27 IN LG (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-026",
+    "partNumber": "M-380-2375-U",
+    "description": "WATER TANK CASING, END CAP, TOP PART, B-END, HEP1, 26 IN DIAM. (Used)",
+    "fullDescription": "WATER TANK CASING, END CAP, TOP PART, B-END, HEP1, 26 IN DIAM. (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-027",
+    "partNumber": "M-380-2376-U",
+    "description": "WATER TANK CASING, END CAP, BOTTOM PART, B-END, HEP1, 26 IN DIAM. (Used)",
+    "fullDescription": "WATER TANK CASING, END CAP, BOTTOM PART, B-END, HEP1, 26 IN DIAM. (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "P05",
+    "partNumber": "M-380-2377-U",
+    "description": "WATER TANK CASING, END CAP, RECEIVER PLATE L-PLATE, B-END, HEP1, 26 IN DIAM. (Used)",
+    "fullDescription": "WATER TANK CASING, END CAP, RECEIVER PLATE L-PLATE, B-END, HEP1, 26 IN DIAM. (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-029",
+    "partNumber": "M-380-2378-U",
+    "description": "FILLING VALVE COVER PLATE, A-END, LEFT SIDE, HEP1, 15.5 IN LG, 15.125 IN WIDTH (Used)",
+    "fullDescription": "FILLING VALVE COVER PLATE, A-END, LEFT SIDE, HEP1, 15.5 IN LG, 15.125 IN WIDTH (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-030",
+    "partNumber": "M-380-2379-U",
+    "description": "FILLING VALVE COVER PLATE, A-END, RIGHT SIDE, HEP1, 15.5 IN LG, 15.125 IN WIDTH (Used)",
+    "fullDescription": "FILLING VALVE COVER PLATE, A-END, RIGHT SIDE, HEP1, 15.5 IN LG, 15.125 IN WIDTH (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-031",
+    "partNumber": "M-380-2380-U",
+    "description": "FILLING VALVE HINGED COVER, A-END, LEFT SIDE, HEP1, 9.5 IN LG, 7 IN WIDTH, 4 IN THICK (Used)",
+    "fullDescription": "FILLING VALVE HINGED COVER, A-END, LEFT SIDE, HEP1, 9.5 IN LG, 7 IN WIDTH, 4 IN THICK (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-032",
+    "partNumber": "M-380-2381-U",
+    "description": "FILLING VALVE HINGED COVER, A-END, RIGHT SIDE, HEP1, 9.5 IN LG, 7 IN WIDTH, 4 IN THICK (Used)",
+    "fullDescription": "FILLING VALVE HINGED COVER, A-END, RIGHT SIDE, HEP1, 9.5 IN LG, 7 IN WIDTH, 4 IN THICK (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "BOM-033",
+    "partNumber": "M-380-2362-U",
+    "description": "POTABLE WATER TANK, 200US GALLON, B4673-3-AT-135 P.S.I. (dwg P-0.2242-1-75107) (Used)",
+    "fullDescription": "POTABLE WATER TANK, 200US GALLON, B4673-3-AT-135 P.S.I. (dwg P-0.2242-1-75107) (Used)",
+    "cars": [
+      "8201"
+    ]
+  },
+  {
+    "key": "P07",
+    "partNumber": "M-130-0409",
+    "description": "Valve, Brake application, E-3, WABTEC 0505405 -  NYAB part number 700898",
+    "fullDescription": "Valve, Brake application, E-3, WABTEC 0505405 -  NYAB part number 700898",
+    "cars": [
+      "8201",
+      "8202",
+      "8203",
+      "8205",
+      "8208",
+      "8209",
+      "8211",
+      "8212",
+      "8214",
+      "8215",
+      "8216",
+      "8218",
+      "8219",
+      "8220",
+      "8221",
+      "8223",
+      "8224",
+      "8228",
+      "8229",
+      "8301",
+      "8302",
+      "8303",
+      "8305",
+      "8306",
+      "8307",
+      "8308",
+      "8309",
+      "8310",
+      "8311",
+      "8312",
+      "8313",
+      "8314",
+      "8315",
+      "8316",
+      "8317",
+      "8318",
+      "8319",
+      "8320",
+      "8321",
+      "8322",
+      "8324",
+      "8325",
+      "8326",
+      "8327",
+      "8328",
+      "8329",
+      "8330",
+      "8331",
+      "8332",
+      "8333",
+      "8334",
+      "8335",
+      "8336",
+      "8337",
+      "8338",
+      "8339",
+      "8341",
+      "8342"
+    ]
+  },
+  {
+    "key": "P08",
+    "partNumber": "M-130-0410",
+    "description": "Valve, B-3-B, Emergency Brake conductor, VIA ref. #120429N, WABTEC #0088566",
+    "fullDescription": "Valve, B-3-B, Emergency Brake conductor, VIA ref. #120429N, WABTEC #0088566",
+    "cars": [
+      "8201",
+      "8202",
+      "8203",
+      "8205",
+      "8208",
+      "8209",
+      "8211",
+      "8212",
+      "8214",
+      "8215",
+      "8216",
+      "8218",
+      "8219",
+      "8220",
+      "8221",
+      "8223",
+      "8224",
+      "8228",
+      "8229",
+      "8301",
+      "8302",
+      "8303",
+      "8305",
+      "8306",
+      "8307",
+      "8308",
+      "8309",
+      "8310",
+      "8311",
+      "8312",
+      "8313",
+      "8314",
+      "8315",
+      "8316",
+      "8317",
+      "8318",
+      "8319",
+      "8320",
+      "8321",
+      "8322",
+      "8324",
+      "8325",
+      "8326",
+      "8327",
+      "8328",
+      "8329",
+      "8330",
+      "8331",
+      "8332",
+      "8333",
+      "8334",
+      "8335",
+      "8336",
+      "8337",
+      "8338",
+      "8339",
+      "8341",
+      "8342"
+    ]
+  },
+  {
+    "key": "P09",
+    "partNumber": "M-130-0383",
+    "description": "TANK, SUPPLY, BRAKE SYSTEM, HEP 1 - DWG # RA-1664HSS4-150 - VIA #360124",
+    "fullDescription": "TANK, SUPPLY, BRAKE SYSTEM, HEP 1 - DWG # RA-1664HSS4-150 - VIA #360124",
+    "cars": [
+      "8201",
+      "8202",
+      "8203",
+      "8205",
+      "8208",
+      "8209",
+      "8211",
+      "8212",
+      "8214",
+      "8215",
+      "8216",
+      "8218",
+      "8219",
+      "8220",
+      "8221",
+      "8223",
+      "8224",
+      "8228",
+      "8229",
+      "8301",
+      "8302",
+      "8303",
+      "8305",
+      "8306",
+      "8307",
+      "8308",
+      "8309",
+      "8310",
+      "8311",
+      "8312",
+      "8313",
+      "8314",
+      "8315",
+      "8316",
+      "8317",
+      "8318",
+      "8319",
+      "8320",
+      "8321",
+      "8322",
+      "8324",
+      "8325",
+      "8326",
+      "8327",
+      "8328",
+      "8329",
+      "8330",
+      "8331",
+      "8332",
+      "8333",
+      "8334",
+      "8335",
+      "8336",
+      "8337",
+      "8338",
+      "8339",
+      "8341",
+      "8342"
+    ]
+  },
+  {
+    "key": "P10",
+    "partNumber": "M-380-0710",
+    "description": "AIR TANK, FOR WATER RAISING - WABCO DWG # 0508206-000-00",
+    "fullDescription": "AIR TANK, FOR WATER RAISING - WABCO DWG # 0508206-000-00",
+    "cars": [
+      "8201",
+      "8202",
+      "8203",
+      "8205",
+      "8208",
+      "8209",
+      "8211",
+      "8212",
+      "8214",
+      "8215",
+      "8216",
+      "8218",
+      "8219",
+      "8220",
+      "8221",
+      "8223",
+      "8224",
+      "8228",
+      "8229",
+      "8301",
+      "8302",
+      "8303",
+      "8305",
+      "8306",
+      "8307",
+      "8308",
+      "8309",
+      "8310",
+      "8311",
+      "8312",
+      "8313",
+      "8314",
+      "8315",
+      "8316",
+      "8317",
+      "8318",
+      "8319",
+      "8320",
+      "8321",
+      "8322",
+      "8324",
+      "8325",
+      "8326",
+      "8327",
+      "8328",
+      "8329",
+      "8330",
+      "8331",
+      "8332",
+      "8333",
+      "8334",
+      "8335",
+      "8336",
+      "8337",
+      "8338",
+      "8339",
+      "8341",
+      "8342"
+    ]
+  },
+  {
+    "key": "P11",
+    "partNumber": "M-490-0896",
+    "description": "Battery Charger / LVPS Schaefer #K1836, VIA#461921N,",
+    "fullDescription": "Battery Charger / LVPS Schaefer #K1836, VIA#461921N,",
+    "cars": [
+      "8201",
+      "8202",
+      "8203",
+      "8205",
+      "8208",
+      "8209",
+      "8211",
+      "8212",
+      "8214",
+      "8215",
+      "8216",
+      "8218",
+      "8219",
+      "8220",
+      "8221",
+      "8223",
+      "8224",
+      "8228",
+      "8229",
+      "8301",
+      "8302",
+      "8303",
+      "8305",
+      "8306",
+      "8307",
+      "8308",
+      "8309",
+      "8310",
+      "8311",
+      "8312",
+      "8313",
+      "8314",
+      "8315",
+      "8316",
+      "8317",
+      "8318",
+      "8319",
+      "8320",
+      "8321",
+      "8322",
+      "8324",
+      "8325",
+      "8326",
+      "8327",
+      "8328",
+      "8329",
+      "8330",
+      "8331",
+      "8332",
+      "8333",
+      "8334",
+      "8335",
+      "8336",
+      "8337",
+      "8338",
+      "8339",
+      "8341",
+      "8342"
+    ]
+  }
 ];
 
 export const CATALOGUE_BY_KEY: Record<string, CatalogueItem> = Object.fromEntries(
-  CATALOGUE_ITEMS.map((item) => [item.key, item])
+  // Keep the original demo's P12 key resolvable for saved records and old QR links.
+  // It is not a selectable BOM item.
+  [...CATALOGUE_ITEMS, {
+    key: "P12", partNumber: "M-220-0457-RR",
+    description: "Roomette right armrest cushion, Manor",
+    fullDescription: "Roomette right armrest cushion, Manor",
+    cars: ["8301", "8303"],
+  }].map((item) => [item.key, item])
 );
 
 export const STORAGE_ADDRESSES: StorageAddress[] = [
@@ -257,6 +868,7 @@ export const INTERNAL_WORKSHOP_SUGGESTION = "P22";
 export const ALL_STATUSES: RecordStatus[] = [
   "Pending",
   "Stored",
+  "P22-Storage",
   "P22",
   "P77",
   "At CAD Workshop",
@@ -453,6 +1065,19 @@ export function buildSeedRecords(seedDateISO: string): TrackingRecord[] {
   const tPlus2 = addDaysISO(seedDateISO, 2);
 
   return [
+    // An additional stored sample makes Rack 1 full without counting R07's
+    // historical location after reinstallation or changing existing records.
+    {
+      id: "R13",
+      code: "C-8201-WT-A-034",
+      type: "individual",
+      origin: { carName: "CHATEAU", carNumber: "8201", mainLocation: "Water Tank", subLocation: "Casing", level3: "" },
+      contents: [makeCatalogueContent("P06")],
+      status: "Stored",
+      storage: { ...STORAGE_BY_KEY["L03"] },
+      createdAt: tMinus10, createdBy: "Marc",
+      updatedAt: tMinus10, updatedSortOrder: 108, updatedBy: "Léa",
+    },
     {
       id: "R01",
       code: "C-8201-WT-A-024",
@@ -822,8 +1447,10 @@ interface CompactSnapshot {
   c: string; // code
   t: "i" | "b"; // type
   o: [CarName, CarNumber, MainLocation, string, string]; // origin tuple
-  k: Array<{ k?: string; m?: string }>; // contents: catalogue key or manual description
+  k: Array<{ k?: string; m?: string; p?: string; d?: string }>; // contents: catalogue key or manual description
   s: RecordStatus;
+  qa?: string;
+  vn?: string;
   l?: string | StorageAddress; // storage key L01..L08 or full object
   r?: [
     "i" | "e",
@@ -879,10 +1506,14 @@ export function encodeRecordSnapshot(record: TrackingRecord): string {
     ],
     k: record.contents.map((entry) =>
       entry.kind === "catalogue" && entry.catalogueKey
-        ? { k: entry.catalogueKey }
+        ? entry.catalogueKey.startsWith("CUS-")
+          ? { k: entry.catalogueKey, p: entry.partNumber, d: entry.description }
+          : { k: entry.catalogueKey }
         : { m: entry.description }
     ),
     s: record.status,
+    qa: record.qaReportName,
+    vn: record.validationNote,
     l: matchedStorage?.key ? matchedStorage.key : record.storage,
     r: record.repair
       ? [
@@ -920,6 +1551,16 @@ export function decodeRecordSnapshot(encoded: string): TrackingRecord | null {
     const contents: ContentEntry[] = snap.k.map((item, idx) => {
       if (item.k && CATALOGUE_BY_KEY[item.k]) {
         return makeCatalogueContent(item.k);
+      }
+      if (item.k && item.p && item.d) {
+        return {
+          id: `cat-${item.k}`,
+          kind: "catalogue",
+          catalogueKey: item.k,
+          partNumber: item.p,
+          description: item.d,
+          fullDescription: item.d,
+        };
       }
       if (typeof item.m === "string" && item.m.trim()) {
         return makeManualContent(item.m, idx + 1);
@@ -969,6 +1610,8 @@ export function decodeRecordSnapshot(encoded: string): TrackingRecord | null {
       },
       contents,
       status: snap.s,
+      qaReportName: snap.qa,
+      validationNote: snap.vn,
       storage,
       repair,
       reinstallation,

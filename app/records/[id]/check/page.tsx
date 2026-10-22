@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -14,6 +14,7 @@ import { AppShell, StatusBadge } from "@/components/AppShell";
 import { PartPicker } from "@/components/PartPicker";
 import { useDemoStore } from "@/lib/store";
 import { formatOriginLocationOnly } from "@/lib/seeds";
+import { prepareValidationPhoto } from "@/lib/photo";
 import { ContentEntry } from "@/lib/types";
 
 export default function CheckIdentificationPage() {
@@ -31,6 +32,9 @@ export default function CheckIdentificationPage() {
       ? activeDraft
       : null;
 
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const photoRequest = useRef(0);
   const [correcting, setCorrecting] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -224,9 +228,45 @@ export default function CheckIdentificationPage() {
         </div>
       </section>
 
+      <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4 space-y-4">
+        <div>
+          <label htmlFor="validation-note" className="block text-sm font-bold mb-2">Notes <span className="font-normal text-slate-500">(optional)</span></label>
+          <textarea id="validation-note" rows={3} placeholder="Missing items, damage, or anything to flag…"
+            value={routingDraft?.validationNote ?? record.validationNote ?? ""}
+            onChange={(e) => startOrUpdateRoutingDraft(record.id, (prev) => ({ kind: "routing", recordId: record.id, stage: "check", ...prev, validationNote: e.target.value }))}
+            className="w-full rounded border border-slate-300 p-3 text-sm" />
+        </div>
+        <div>
+          <label htmlFor="validation-photo" className="block text-sm font-bold mb-2">Photo <span className="font-normal text-slate-500">(optional)</span></label>
+          <input id="validation-photo" type="file" accept="image/*" className="block w-full text-sm file:mr-3 file:rounded file:border file:border-slate-300 file:bg-slate-50 file:px-3 file:py-2"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const request = ++photoRequest.current;
+              setPhotoBusy(true); setPhotoError("");
+              try {
+                const photo = await prepareValidationPhoto(file);
+                if (request === photoRequest.current) startOrUpdateRoutingDraft(record.id, (prev) => ({ kind: "routing", recordId: record.id, stage: "check", ...prev, validationPhoto: photo }));
+              } catch (error) { if (request === photoRequest.current) setPhotoError(error instanceof Error ? error.message : "Could not load photo."); }
+              finally { if (request === photoRequest.current) setPhotoBusy(false); }
+            }} />
+          <p className="text-xs text-slate-500 mt-2">Take a photo or choose one from your library. Kept on this device.</p>
+          {photoBusy && <p role="status" className="text-xs mt-2">Preparing photo…</p>}
+          {photoError && <p role="alert" className="text-sm text-red-600 mt-2">{photoError}</p>}
+          {(routingDraft?.validationPhoto ?? record.validationPhoto) && <div className="mt-3">
+            <img src={routingDraft?.validationPhoto ?? record.validationPhoto} alt="Validation evidence preview" className="max-h-64 rounded border border-slate-200" />
+            <button type="button" onClick={() => {
+              ++photoRequest.current; setPhotoBusy(false);
+              startOrUpdateRoutingDraft(record.id, (prev) => ({ kind: "routing", recordId: record.id, stage: "check", ...prev, validationPhoto: "" }));
+            }} className="text-xs font-semibold text-red-600 mt-2">Remove photo</button>
+          </div>}
+        </div>
+      </section>
+
       <div className="flex flex-col gap-2.5">
         <button
           type="button"
+          disabled={photoBusy}
           onClick={handleDetailsAreCorrect}
           className="w-full rounded bg-[#dc2626] hover:bg-[#b91c1c] text-white font-semibold py-3 px-4 text-sm inline-flex items-center justify-center gap-2 transition"
         >

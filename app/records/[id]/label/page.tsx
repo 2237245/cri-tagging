@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import QRCode from "qrcode";
 import {
   Check,
   Copy,
@@ -18,8 +17,8 @@ import {
   encodeRecordSnapshot,
   formatOriginLocationOnly,
   formatStorageAddress,
-  QR_MAX_PORTABLE_URL_LENGTH,
 } from "@/lib/seeds";
+import { IdentificationLabel } from "@/components/IdentificationLabel";
 import { RecordStatus } from "@/lib/types";
 
 function getDestinationLabelText(status: RecordStatus): string | null {
@@ -28,6 +27,8 @@ function getDestinationLabelText(status: RecordStatus): string | null {
       return null;
     case "Stored":
       return "Storage";
+    case "P22-Storage":
+      return "P22-Storage";
     case "P22":
     case "At CAD Workshop":
       return "P22";
@@ -50,7 +51,6 @@ export default function RecordLabelPage() {
 
   const record = getRecordById(params.id);
   const [activeTab, setActiveTab] = useState<"id" | "destination">("id");
-  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const encodedSnapshot = useMemo(() => {
@@ -70,31 +70,6 @@ export default function RecordLabelPage() {
     }
     return `${window.location.origin}/open?s=${encodedSnapshot}`;
   }, [encodedSnapshot]);
-
-  const isPayloadTooLargeForQr =
-    portableFullUrl.length > QR_MAX_PORTABLE_URL_LENGTH;
-
-  useEffect(() => {
-    if (!portableFullUrl || isPayloadTooLargeForQr) {
-      setQrDataUrl(null);
-      return;
-    }
-    let cancelled = false;
-    QRCode.toDataURL(portableFullUrl, {
-      width: 220,
-      margin: 1,
-      errorCorrectionLevel: "M",
-    })
-      .then((url) => {
-        if (!cancelled) setQrDataUrl(url);
-      })
-      .catch(() => {
-        if (!cancelled) setQrDataUrl(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [portableFullUrl, isPayloadTooLargeForQr]);
 
   if (!record) {
     return (
@@ -170,119 +145,7 @@ export default function RecordLabelPage() {
 
       {/* Printable Label Card */}
       {activeTab === "id" || !destinationRouteText ? (
-        <section
-          aria-label="Identification label"
-          className="print-only-card rounded-lg bg-white border-2 border-slate-900 p-5 mb-5"
-        >
-          <div className="flex items-center justify-between border-b border-slate-300 pb-3 mb-4">
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                Project Sleeper · Identification label
-              </div>
-              <div className="text-xs font-bold uppercase tracking-wider text-[#dc2626] mt-0.5">
-                {isBox ? "Box" : "Individual part"}
-              </div>
-            </div>
-            <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">
-              CAD
-            </span>
-          </div>
-
-          <div className="mb-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Tracking code
-            </div>
-            <div className="font-display font-bold text-2xl sm:text-3xl text-slate-900 tabular-nums tracking-tight mt-0.5">
-              {record.code}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center mb-4">
-            <div className="space-y-3">
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Car
-                </div>
-                <div className="text-sm font-bold text-slate-900 mt-0.5">
-                  {record.origin.carName} {record.origin.carNumber}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Recorded origin
-                </div>
-                <div className="text-sm font-bold text-slate-900 mt-0.5">
-                  {formatOriginLocationOnly(record.origin)}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  {isBox ? "Box contents" : "Part"}
-                </div>
-                {isBox ? (
-                  <div className="mt-0.5">
-                    <div className="text-sm font-bold text-slate-900">
-                      Box · {record.contents.length}{" "}
-                      {record.contents.length === 1 ? "content" : "contents"}
-                    </div>
-                    <div className="text-xs text-slate-600 mt-1 space-y-0.5">
-                      {record.contents.slice(0, 4).map((c) => (
-                        <div key={c.id}>
-                          {c.partNumber ? `${c.partNumber} — ` : ""}
-                          {c.description}
-                        </div>
-                      ))}
-                      {record.contents.length > 4 && (
-                        <div>+{record.contents.length - 4} more</div>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="mt-0.5">
-                    {record.contents[0]?.partNumber && (
-                      <div className="text-xs font-bold text-sky-800 tabular-nums">
-                        {record.contents[0].partNumber}
-                      </div>
-                    )}
-                    <div className="text-sm font-bold text-slate-900">
-                      {record.contents[0]?.description}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-col items-center justify-center p-3 rounded border border-slate-200 bg-slate-50">
-              {isPayloadTooLargeForQr ? (
-                <div className="text-center p-3 text-xs text-slate-700">
-                  <p className="font-semibold text-slate-900 mb-1">
-                    This label has too much detail for a QR; use the link.
-                  </p>
-                  <p className="text-slate-500">
-                    Use Copy link below to share this portable record.
-                  </p>
-                </div>
-              ) : qrDataUrl ? (
-                <>
-                  <img
-                    src={qrDataUrl}
-                    alt={`QR code for ${record.code}`}
-                    className="w-44 h-44 object-contain bg-white p-1 rounded border border-slate-200"
-                  />
-                  <span className="text-[11px] text-slate-500 mt-1.5">
-                    Scan to open record in demo
-                  </span>
-                </>
-              ) : (
-                <div className="w-44 h-44 flex items-center justify-center text-xs text-slate-400">
-                  Generating QR...
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
+        <IdentificationLabel record={record} />
       ) : (
         <section
           aria-label="Destination label"
@@ -328,7 +191,7 @@ export default function RecordLabelPage() {
             </span>
           </div>
 
-          {destinationRouteText === "Storage" && record.storage && (
+          {(destinationRouteText === "Storage" || destinationRouteText === "P22-Storage") && record.storage && (
             <div className="rounded bg-slate-50 border border-slate-200 p-3">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
                 <Warehouse className="w-3.5 h-3.5 text-sky-700" />

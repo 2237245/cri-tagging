@@ -42,6 +42,7 @@ export default function AddManualPage() {
 
     if (!isBox) {
       startOrUpdateNewEntryDraft((prev) => ({
+        ...prev,
         kind: "new-entry",
         recordType: "individual",
         stage: "picker",
@@ -69,6 +70,7 @@ export default function AddManualPage() {
     }
 
     startOrUpdateNewEntryDraft((prev) => ({
+      ...prev,
       kind: "new-entry",
       recordType: "box",
       stage: "picker",
@@ -85,8 +87,9 @@ export default function AddManualPage() {
   return (
     <AppShell
       title="Manual part description"
-      stepIndicator={isBox ? "2 of 3 · Contents" : "2 of 3 · Part"}
+      stepIndicator={isBox ? "2 of 4 · Contents" : "2 of 4 · Part"}
       stepProgress={2}
+      stepCount={4}
       backHref="/add/parts"
       focusedForm
     >

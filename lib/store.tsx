@@ -11,13 +11,11 @@ import React, {
 } from "react";
 import {
   ActiveDraft,
-  CarName,
   CarNumber,
-  ContentEntry,
-  MainLocation,
+  CatalogueItem,
+  DemoRole,
   NewEntryDraft,
   OriginSelection,
-  RecordType,
   RepairDetails,
   RoutingDraft,
   StorageAddress,
@@ -25,21 +23,41 @@ import {
 } from "./types";
 import {
   buildSeedRecords,
+  CATALOGUE_BY_KEY,
+  CATALOGUE_ITEMS,
   generateTrackingCode,
   getNextAvailableSuffix,
   getTodayISO,
   matchSeedStorageAddress,
 } from "./seeds";
 
+import { rackIsFull } from "./workflow";
+
 const STORAGE_KEY = "cri_tagging_demo_state_v1";
 
 interface PersistedState {
+  role: DemoRole | null;
+  seedRevision?: number;
   seedDateISO: string;
   records: TrackingRecord[];
+  customParts?: CatalogueItem[];
   activeDraft: ActiveDraft | null;
   nextSequence: number;
   lastUsedOrigin: OriginSelection | null;
   lastUsedStorage: StorageAddress | null;
+}
+
+export interface CreatePartNumberInput {
+  partNumber: string;
+  description: string;
+  fullDescription?: string;
+  cars: CarNumber[];
+  sectionCode: string;
+  suffix: string;
+  uom: string;
+  buyer: string;
+  classification: string;
+  dnbType: string;
 }
 
 interface FlashBanner {
@@ -50,8 +68,17 @@ interface FlashBanner {
 
 interface DemoStoreContextValue {
   hydrated: boolean;
+  role: DemoRole | null;
+  canReview: boolean;
+  signIn: (role: DemoRole) => void;
+  logOut: () => void;
+  persistenceError: boolean;
   seedDateISO: string;
   records: TrackingRecord[];
+  catalogueItems: CatalogueItem[];
+  customParts: CatalogueItem[];
+  createCataloguePart: (input: CreatePartNumberInput) => CatalogueItem | null;
+  verifyCataloguePart: (key: string) => void;
   activeDraft: ActiveDraft | null;
   lastUsedOrigin: OriginSelection | null;
   lastUsedStorage: StorageAddress | null;
@@ -71,7 +98,7 @@ interface DemoStoreContextValue {
   ) => void;
   discardActiveDraft: () => void;
   // Final commit actions
-  commitNewEntryDraft: () => TrackingRecord | null;
+  commitNewEntryDraft: () => TrackingRecord[];
   commitRoutingDraft: () => TrackingRecord | null;
   commitStorageEdit: (
     recordId: string,
@@ -100,7 +127,10 @@ function createFreshState(): PersistedState {
   const seedDateISO = getTodayISO();
   return {
     seedDateISO,
+    role: null,
+    seedRevision: 2,
     records: buildSeedRecords(seedDateISO),
+    customParts: [],
     activeDraft: null,
     nextSequence: 101,
     lastUsedOrigin: null,
@@ -108,18 +138,31 @@ function createFreshState(): PersistedState {
   };
 }
 
+function syncCustomPartsMap(customParts?: CatalogueItem[]) {
+  for (const key of Object.keys(CATALOGUE_BY_KEY)) {
+    if (key.startsWith("CUS-")) {
+      delete CATALOGUE_BY_KEY[key];
+    }
+  }
+  for (const part of customParts ?? []) {
+    CATALOGUE_BY_KEY[part.key] = part;
+  }
+}
+
 function saveToStorage(next: PersistedState) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined") return true;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    return true;
   } catch {
-    // Ignore storage quota errors in demo
+    return false;
   }
 }
 
 export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<PersistedState>(() => createFreshState());
   const stateRef = useRef<PersistedState>(state);
+  const [persistenceError, setPersistenceError] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [flash, setFlash] = useState<FlashBanner | null>(null);
 
@@ -127,7 +170,7 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     (updater: (prev: PersistedState) => PersistedState): PersistedState => {
       const next = updater(stateRef.current);
       stateRef.current = next;
-      saveToStorage(next);
+      setPersistenceError(!saveToStorage(next));
       setState(next);
       return next;
     },
@@ -140,6 +183,15 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       if (raw) {
         const parsed = JSON.parse(raw) as PersistedState;
         if (parsed && Array.isArray(parsed.records) && parsed.seedDateISO) {
+          parsed.role = parsed.role === "Operator" || parsed.role === "Reviewer" ? parsed.role : null;
+          parsed.customParts = Array.isArray(parsed.customParts) ? parsed.customParts : [];
+          syncCustomPartsMap(parsed.customParts);
+          if (parsed.seedRevision !== 2) {
+            const extra = buildSeedRecords(parsed.seedDateISO).find((r) => r.id === "R13")!;
+            if (!parsed.records.some((r) => r.id === extra.id)) parsed.records.push(extra);
+            parsed.seedRevision = 2;
+            saveToStorage(parsed);
+          }
           stateRef.current = parsed;
           setState(parsed);
         } else {
@@ -221,6 +273,9 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       recordId: string,
       updater: (prev: RoutingDraft | null) => RoutingDraft
     ) => {
+      if (!stateRef.current.role) return;
+      const target = stateRef.current.records.find((r) => r.id === recordId);
+      if (stateRef.current.role !== "Reviewer" && target?.status === "Pending") return;
       applyNextState((prev) => {
         const currentRoutingDraft =
           prev.activeDraft?.kind === "routing" &&
@@ -244,88 +299,51 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     }));
   }, [applyNextState]);
 
-  const commitNewEntryDraft = useCallback((): TrackingRecord | null => {
+  const signIn = useCallback((role: DemoRole) => {
+    applyNextState((prev) => ({ ...prev, role }));
+  }, [applyNextState]);
+
+  const logOut = useCallback(() => {
+    applyNextState((prev) => ({ ...prev, role: null }));
+    setFlash(null);
+  }, [applyNextState]);
+
+  const commitNewEntryDraft = useCallback((): TrackingRecord[] => {
     const prev = stateRef.current;
-    if (!prev.activeDraft || prev.activeDraft.kind !== "new-entry") {
-      return null;
-    }
+    if (!prev.role || prev.activeDraft?.kind !== "new-entry") return [];
     const draft = prev.activeDraft;
-    if (
-      !draft.origin.carName ||
-      !draft.origin.carNumber ||
-      !draft.origin.mainLocation ||
-      draft.contents.length === 0
-    ) {
-      return null;
-    }
-
-    const carName = draft.origin.carName as CarName;
-    const carNumber = draft.origin.carNumber as CarNumber;
-    const mainLocation = draft.origin.mainLocation as MainLocation;
-
-    if (draft.pendingId) {
-      const existing = prev.records.find((r) => r.id === draft.pendingId);
-      if (existing) {
-        applyNextState((s) => ({ ...s, activeDraft: null }));
-        return existing;
-      }
-    }
-
-    const suffix = getNextAvailableSuffix(prev.records, prev.nextSequence);
-    const code =
-      draft.pendingCode ||
-      generateTrackingCode(
-        draft.recordType,
-        carName,
-        carNumber,
-        mainLocation,
-        suffix
-      );
-
-    const randomPart = Math.random().toString(36).slice(2, 8);
-    const id = draft.pendingId || `REC-${Date.now()}-${randomPart}`;
+    const { carName, carNumber, mainLocation } = draft.origin;
+    if (!carName || !carNumber || !mainLocation || !draft.contents.length) return [];
     const today = getTodayISO();
-    const maxSort = prev.records.reduce(
-      (m, r) => Math.max(m, r.updatedSortOrder),
-      120
-    );
-
-    const newRecord: TrackingRecord = {
-      id,
-      code,
-      type: draft.recordType as RecordType,
-      origin: {
-        carName,
-        carNumber,
-        mainLocation,
-        subLocation: draft.origin.subLocation || "",
-        level3: draft.origin.level3 || "",
-      },
-      contents: draft.contents.map((c: ContentEntry) => ({ ...c })),
-      status: "Pending",
-      createdAt: today,
-      createdBy: "Demo operator",
-      updatedAt: today,
-      updatedSortOrder: maxSort + 1,
-      updatedBy: "Demo operator",
-      locallyModified: true,
-    };
-
+    const maxSort = Math.max(120, ...prev.records.map((r) => r.updatedSortOrder));
+    const groups = draft.isList && draft.recordType === "individual"
+      ? draft.contents.map((entry) => [entry]) : [draft.contents];
+    const created: TrackingRecord[] = [];
+    let sequence = prev.nextSequence;
+    for (const contents of groups) {
+      const suffix = getNextAvailableSuffix([...prev.records, ...created], sequence);
+      sequence = suffix + 1;
+      created.push({
+        id: `REC-${crypto.randomUUID()}`,
+        code: generateTrackingCode(draft.recordType, carName, carNumber, mainLocation, suffix),
+        type: draft.recordType,
+        origin: { ...draft.origin, carName, carNumber, mainLocation },
+        contents: contents.map((entry) => ({ ...entry })),
+        qaReportName: draft.qaReportName || undefined,
+        status: "Pending",
+        createdAt: today,
+        createdBy: prev.role,
+        updatedAt: today,
+        updatedSortOrder: maxSort + created.length + 1,
+        updatedBy: prev.role,
+        locallyModified: true,
+      });
+    }
     applyNextState((s) => ({
-      ...s,
-      records: [newRecord, ...s.records],
-      activeDraft: null,
-      nextSequence: suffix + 1,
-      lastUsedOrigin: {
-        carName,
-        carNumber,
-        mainLocation,
-        subLocation: draft.origin.subLocation || "",
-        level3: draft.origin.level3 || "",
-      },
+      ...s, records: [...created, ...s.records], activeDraft: null,
+      nextSequence: sequence, lastUsedOrigin: { ...draft.origin },
     }));
-
-    return newRecord;
+    return created;
   }, [applyNextState]);
 
   const commitRoutingDraft = useCallback((): TrackingRecord | null => {
@@ -335,7 +353,8 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     }
     const draft = prev.activeDraft;
     const target = prev.records.find((r) => r.id === draft.recordId);
-    if (!target || !draft.destination) return null;
+    if (!target || !draft.destination || !prev.role) return null;
+    if (target.status === "Pending" && prev.role !== "Reviewer") return null;
 
     const today = getTodayISO();
     const maxSort = prev.records.reduce(
@@ -365,6 +384,7 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       ) {
         return null;
       }
+      if (rackIsFull(prev.records, draft.storage, target.id)) return null;
       const matchedSeed = matchSeedStorageAddress(draft.storage);
       const fullAddr: StorageAddress = matchedSeed
         ? { ...matchedSeed }
@@ -377,7 +397,7 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
             rackColumn: draft.storage.rackColumn,
             rackLevel: draft.storage.rackLevel,
           };
-      nextStatus = "Stored";
+      nextStatus = draft.destination === "P22" ? "P22-Storage" : "Stored";
       nextStorage = fullAddr;
       nextLastUsedStorage = fullAddr;
     } else if (draft.destination === "P22" || draft.destination === "P77") {
@@ -411,6 +431,8 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     const nextRecord: TrackingRecord = {
       ...target,
       contents: nextContents,
+      validationNote: draft.validationNote ?? target.validationNote,
+      validationPhoto: draft.validationPhoto ?? target.validationPhoto,
       status: nextStatus,
       storage: nextStorage,
       repair: nextRepair,
@@ -437,7 +459,8 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     (recordId: string, newAddress: StorageAddress): TrackingRecord | null => {
       const prev = stateRef.current;
       const target = prev.records.find((r) => r.id === recordId);
-      if (!target) return null;
+      if (!target || !prev.role || (target.status === "Pending" && prev.role !== "Reviewer")) return null;
+      if (rackIsFull(prev.records, newAddress, recordId)) return null;
       const matched = matchSeedStorageAddress(newAddress);
       const finalAddr = matched ? { ...matched } : { ...newAddress };
       const today = getTodayISO();
@@ -469,7 +492,7 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     (recordId: string, newRepair: RepairDetails): TrackingRecord | null => {
       const prev = stateRef.current;
       const target = prev.records.find((r) => r.id === recordId);
-      if (!target) return null;
+      if (!target || !prev.role || (target.status === "Pending" && prev.role !== "Reviewer")) return null;
       const today = getTodayISO();
       const maxSort = prev.records.reduce(
         (m, r) => Math.max(m, r.updatedSortOrder),
@@ -498,7 +521,7 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     (recordId: string): TrackingRecord | null => {
       const prev = stateRef.current;
       const target = prev.records.find((r) => r.id === recordId);
-      if (!target) return null;
+      if (!target || !prev.role || (target.status === "Pending" && prev.role !== "Reviewer")) return null;
       const today = getTodayISO();
       const maxSort = prev.records.reduce(
         (m, r) => Math.max(m, r.updatedSortOrder),
@@ -573,19 +596,100 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     [applyNextState]
   );
 
+  const createCataloguePart = useCallback(
+    (input: CreatePartNumberInput): CatalogueItem | null => {
+      const prev = stateRef.current;
+      const existingAll = [...(prev.customParts ?? []), ...CATALOGUE_ITEMS];
+      const normalizedPN = input.partNumber.trim().toUpperCase();
+      if (
+        !normalizedPN ||
+        existingAll.some((item) => item.partNumber.trim().toUpperCase() === normalizedPN)
+      ) {
+        return null;
+      }
+
+      const today = getTodayISO();
+      const newItem: CatalogueItem = {
+        key: `CUS-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        partNumber: normalizedPN,
+        description: input.description.trim(),
+        fullDescription: (input.fullDescription ?? input.description).trim(),
+        cars: input.cars,
+        isCustom: true,
+        sectionCode: input.sectionCode,
+        suffix: input.suffix,
+        uom: input.uom,
+        buyer: input.buyer,
+        classification: input.classification,
+        dnbType: input.dnbType,
+        createdBy: prev.role ?? "Operator",
+        createdAt: today,
+      };
+
+      CATALOGUE_BY_KEY[newItem.key] = newItem;
+
+      applyNextState((s) => {
+        const nextCustom = [newItem, ...(s.customParts ?? [])];
+        syncCustomPartsMap(nextCustom);
+        return {
+          ...s,
+          customParts: nextCustom,
+        };
+      });
+
+      return newItem;
+    },
+    [applyNextState]
+  );
+
+  const verifyCataloguePart = useCallback(
+    (key: string) => {
+      const prev = stateRef.current;
+      if (prev.role !== "Reviewer") return;
+      const today = getTodayISO();
+      applyNextState((s) => {
+        const nextCustom = (s.customParts ?? []).map((item) =>
+          item.key === key
+            ? { ...item, verifiedBy: "Reviewer", verifiedAt: today }
+            : item
+        );
+        syncCustomPartsMap(nextCustom);
+        return {
+          ...s,
+          customParts: nextCustom,
+        };
+      });
+    },
+    [applyNextState]
+  );
+
   const resetDemoData = useCallback(() => {
-    const fresh = createFreshState();
+    const fresh = { ...createFreshState(), role: stateRef.current.role };
+    syncCustomPartsMap([]);
     stateRef.current = fresh;
     saveToStorage(fresh);
     setState(fresh);
     setFlash(null);
   }, []);
 
+  const customParts = state.customParts ?? [];
+  const catalogueItems = useMemo(
+    () => [...customParts, ...CATALOGUE_ITEMS],
+    [customParts]
+  );
+
   const value = useMemo<DemoStoreContextValue>(
     () => ({
       hydrated,
+      role: state.role,
+      canReview: state.role === "Reviewer",
+      signIn, logOut, persistenceError,
       seedDateISO: state.seedDateISO,
       records: state.records,
+      catalogueItems,
+      customParts,
+      createCataloguePart,
+      verifyCataloguePart,
       activeDraft: state.activeDraft,
       lastUsedOrigin: state.lastUsedOrigin,
       lastUsedStorage: state.lastUsedStorage,
@@ -608,7 +712,12 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       hydrated,
+      signIn, logOut, persistenceError,
       state,
+      catalogueItems,
+      customParts,
+      createCataloguePart,
+      verifyCataloguePart,
       flash,
       setFlashMessage,
       clearFlashMessage,

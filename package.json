@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "WATCHPACK_POLLING=true next dev --hostname 127.0.0.1 --port 3042",
     "build": "next build",
+    "test": "node --test tests/*.test.cjs",
     "start": "next start --hostname 127.0.0.1 --port 3042",
     "lint": "next lint"
   },

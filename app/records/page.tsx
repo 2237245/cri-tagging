@@ -17,6 +17,7 @@ import {
   getDraftSummaryText,
   StatusBadge,
 } from "@/components/AppShell";
+import { isStored } from "@/lib/workflow";
 import { useDemoStore } from "@/lib/store";
 import {
   ALL_STATUSES,
@@ -37,6 +38,7 @@ function RecordsContent() {
   const searchParams = useSearchParams();
   const {
     records,
+    canReview,
     activeDraft,
     discardActiveDraft,
     getRecordById,
@@ -205,7 +207,7 @@ function RecordsContent() {
 
   const availableCarNumbersForDraft: string[] =
     draftCarName === "all"
-      ? ["8201", "8208", "8301", "8303"]
+      ? Object.values(CARS_BY_MODEL).flat()
       : CARS_BY_MODEL[draftCarName as CarName] ?? [];
 
   const handleReviewAndRouteClick = (recordId: string) => {
@@ -229,7 +231,7 @@ function RecordsContent() {
 
   const renderRelevantDetail = (record: TrackingRecord) => {
     const daysLate = getDaysLate(record);
-    if (record.status === "Stored" && record.storage) {
+    if (isStored(record.status) && record.storage) {
       return (
         <div className="text-xs text-slate-600 mt-1.5">
           <span className="font-semibold text-slate-700">Storage: </span>
@@ -346,6 +348,7 @@ function RecordsContent() {
           >
             All records ({records.length})
           </Link>
+          {canReview && (
           <Link
             href="/records?queue=pending"
             className={`px-2.5 py-1 rounded transition ${
@@ -355,7 +358,7 @@ function RecordsContent() {
             }`}
           >
             Pending validation ({totalPendingRecords})
-          </Link>
+          </Link>)}
         </div>
       </div>
 
@@ -485,7 +488,7 @@ function RecordsContent() {
                   className="w-full h-10 px-3 rounded bg-white border border-slate-300 text-sm text-slate-900"
                 >
                   <option value="all">All statuses</option>
-                  {ALL_STATUSES.map((st) => (
+                  {ALL_STATUSES.filter((st) => canReview || st !== "Pending").map((st) => (
                     <option key={st} value={st}>
                       {statusDisplayLabel(st)}
                     </option>
@@ -694,7 +697,7 @@ function RecordsContent() {
                 {renderRelevantDetail(record)}
 
                 {/* Pending validation direct action */}
-                {record.status === "Pending" && (
+                {record.status === "Pending" && canReview && (
                   <div className="mt-3">
                     <button
                       type="button"

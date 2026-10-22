@@ -26,9 +26,10 @@ export default function AddReviewPage() {
     return (
       <AppShell
         title="Review tag"
-        stepIndicator="3 of 3 · Review"
-        stepProgress={3}
-        backHref="/add/parts"
+        stepIndicator="4 of 4 · Review"
+        stepProgress={4}
+      stepCount={4}
+        backHref="/add/qa"
         focusedForm
       >
         <div className="rounded-lg bg-white border border-slate-200 p-6 text-center">
@@ -52,14 +53,14 @@ export default function AddReviewPage() {
     if (submittingRef.current) return;
     submittingRef.current = true;
     const created = commitNewEntryDraft();
-    if (created) {
+    if (created.length) {
       setFlashMessage(
-        isBox
-          ? "Box created · Pending validation"
-          : "Part created · Pending validation",
+        `${created.length} ${created.length === 1 ? "tag" : "tags"} created · Pending validation`,
         "success"
       );
-      router.push(`/records/${created.id}?created=1`);
+      router.push(draft.isList
+        ? `/labels?ids=${created.map((record) => encodeURIComponent(record.id)).join(",")}`
+        : `/records/${created[0].id}?created=1`);
     } else {
       submittingRef.current = false;
     }
@@ -67,10 +68,11 @@ export default function AddReviewPage() {
 
   return (
     <AppShell
-      title={isBox ? "Review box" : "Review part"}
-      stepIndicator="3 of 3 · Review"
-      stepProgress={3}
-      backHref="/add/parts"
+      title={draft.isList ? "Review list" : isBox ? "Review box" : "Review part"}
+      stepIndicator="4 of 4 · Review"
+      stepProgress={4}
+      stepCount={4}
+      backHref="/add/qa"
       focusedForm
       rightAction={
         <button
@@ -93,7 +95,7 @@ export default function AddReviewPage() {
               Tracking code
             </div>
             <div className="text-sm font-bold text-slate-800 mt-0.5">
-              Tracking code: assigned when saved
+              {draft.isList && !isBox ? `${draft.contents.length} tracking codes assigned when saved` : "Tracking code: assigned when saved"}
             </div>
           </div>
           <StatusBadge status="Pending" />
@@ -137,13 +139,13 @@ export default function AddReviewPage() {
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             {isBox
               ? `Box contents (${draft.contents.length})`
-              : "Selected part"}
+              : draft.isList ? `Separate parts (${draft.contents.length})` : "Selected part"}
           </span>
           <Link
-            href="/add/parts"
+            href={draft.isList ? "/add/list" : "/add/parts"}
             className="text-xs font-bold uppercase tracking-wider text-[#dc2626] hover:underline"
           >
-            {isBox ? "Edit contents" : "Change part"}
+            {draft.isList ? "Edit list" : isBox ? "Edit contents" : "Change part"}
           </Link>
         </div>
 
@@ -196,13 +198,19 @@ export default function AddReviewPage() {
         </div>
       </section>
 
+      <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4">
+        <div className="flex justify-between gap-3 mb-2"><h2 className="text-sm font-bold">QA report</h2><Link href="/add/qa" className="text-xs font-semibold text-red-600">Change</Link></div>
+        <p className="text-sm text-slate-700">{draft.qaReportName || "No report attached"}</p>
+        {draft.qaReportName && <p className="text-xs text-slate-500 mt-1">Sample report{draft.isList && !isBox ? " · Attached to every new tag" : ""}</p>}
+      </section>
+      <p className="text-xs text-slate-600 mb-3">Saved as Pending. A Reviewer checks identification separately.</p>
       <button
         type="button"
         onClick={handleCreate}
         className="w-full rounded bg-[#dc2626] hover:bg-[#b91c1c] text-white font-semibold py-3 px-4 text-sm inline-flex items-center justify-center gap-2 transition"
       >
         <CheckCircle2 className="w-4 h-4" />
-        <span>{isBox ? "Create box tag" : "Create tag"}</span>
+        <span>{draft.isList ? `Create ${isBox ? "box tag" : `${draft.contents.length} tags`} & open labels` : isBox ? "Create box tag" : "Create tag"}</span>
       </button>
     </AppShell>
   );

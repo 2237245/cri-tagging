@@ -1,6 +1,7 @@
 export type CarName = "CHATEAU" | "MANOR";
 
-export type CarNumber = "8201" | "8208" | "8301" | "8303";
+export type CarNumber = string;
+export type DemoRole = "Operator" | "Reviewer";
 
 export type MainLocation =
   | "Water Tank"
@@ -16,6 +17,7 @@ export type RecordType = "individual" | "box";
 export type RecordStatus =
   | "Pending"
   | "Stored"
+  | "P22-Storage"
   | "P22"
   | "P77"
   | "At CAD Workshop"
@@ -35,11 +37,22 @@ export interface OriginSelection {
 }
 
 export interface CatalogueItem {
-  key: string; // P01..P12 (internal seed key, never shown to operator)
+  key: string; // stable catalogue key, never shown to operator
   partNumber: string;
   description: string;
   fullDescription: string;
   cars: CarNumber[];
+  isCustom?: boolean;
+  sectionCode?: string;
+  suffix?: string;
+  uom?: string;
+  buyer?: string;
+  classification?: string;
+  dnbType?: string;
+  createdBy?: string;
+  createdAt?: string;
+  verifiedBy?: string;
+  verifiedAt?: string;
 }
 
 export interface ContentEntry {
@@ -77,7 +90,7 @@ export interface ReinstallationDetails {
 }
 
 export interface TrackingRecord {
-  id: string; // R01..R12 or uuid for newly created records
+  id: string; // seeded ID or uuid for newly created records
   code: string; // e.g. C-8201-WT-A-024
   type: RecordType;
   origin: {
@@ -89,7 +102,10 @@ export interface TrackingRecord {
   };
   contents: ContentEntry[];
   status: RecordStatus;
-  storage?: StorageAddress; // active if status === "Stored", otherwise last recorded storage
+  qaReportName?: string;
+  validationNote?: string;
+  validationPhoto?: string; // resized image data URL, kept on this device
+  storage?: StorageAddress; // active for Stored / P22-Storage, otherwise last recorded storage
   repair?: RepairDetails; // active if status in repair, otherwise last recorded repair
   reinstallation?: ReinstallationDetails;
   createdAt: string; // YYYY-MM-DD
@@ -104,7 +120,9 @@ export interface TrackingRecord {
 export interface NewEntryDraft {
   kind: "new-entry";
   recordType: RecordType;
-  stage: "type" | "origin" | "picker" | "review";
+  stage: "type" | "list" | "origin" | "picker" | "qa" | "review";
+  isList?: boolean;
+  qaReportName?: string;
   origin: OriginSelection;
   contents: ContentEntry[];
   searchQuery?: string;
@@ -117,6 +135,8 @@ export interface RoutingDraft {
   recordId: string;
   stage: "check" | "destination" | "storage" | "repair" | "confirm";
   correctedContents?: ContentEntry[];
+  validationNote?: string;
+  validationPhoto?: string;
   destination?: RouteDestination;
   storeFirst?: boolean; // false = No, proceed directly; true = Yes, store first
   storage?: Partial<StorageAddress>;

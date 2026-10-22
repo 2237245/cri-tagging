@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ChevronRight, Train } from "lucide-react";
 import { AppShell, StatusBadge } from "@/components/AppShell";
+import { ColumnChart } from "@/components/ColumnChart";
+import { reportColumns } from "@/lib/workflow";
 import { useDemoStore } from "@/lib/store";
 import {
   ALL_STATUSES,
@@ -16,7 +18,7 @@ import {
 import { CarName, RecordStatus } from "@/lib/types";
 
 export default function ReportsPage() {
-  const { records } = useDemoStore();
+  const { records, canReview } = useDemoStore();
 
   const [carName, setCarName] = useState<string>("all");
   const [carNumber, setCarNumber] = useState<string>("all");
@@ -35,7 +37,7 @@ export default function ReportsPage() {
 
   const availableCarNumbers =
     carName === "all"
-      ? ["8201", "8208", "8301", "8303"]
+      ? Object.values(CARS_BY_MODEL).flat()
       : CARS_BY_MODEL[carName as CarName] ?? [];
 
   const scopedRecords = records.filter((r) => {
@@ -63,6 +65,7 @@ export default function ReportsPage() {
     queue?: string;
   }) => {
     const params = new URLSearchParams();
+    if (!canReview && (extra.queue === "pending" || extra.status === "Pending")) return "/records";
     if (extra.queue) {
       params.set("queue", extra.queue);
     }
@@ -82,12 +85,10 @@ export default function ReportsPage() {
       ? `${carName !== "all" ? carName : "Car"} ${carNumber}`
       : `${carName} (all numbers)`;
 
-  const allCarsList: Array<{ carName: CarName; carNumber: string }> = [
-    { carName: "CHATEAU", carNumber: "8201" },
-    { carName: "CHATEAU", carNumber: "8208" },
-    { carName: "MANOR", carNumber: "8301" },
-    { carName: "MANOR", carNumber: "8303" },
-  ];
+  const allCarsList = Object.entries(CARS_BY_MODEL).flatMap(([model, numbers]) =>
+    numbers.map((number) => ({ carName: model as CarName, carNumber: number }))
+  ).filter((car) => scopedRecords.some((record) => record.origin.carNumber === car.carNumber));
+
 
   return (
     <AppShell
@@ -161,6 +162,9 @@ export default function ReportsPage() {
           </div>
         </div>
       </section>
+
+      <ColumnChart title="Parts overview" columns={reportColumns(scopedRecords)} note="A box counts as one record. P22 and P77 include repairs in progress. P22-Storage counts under both Stored and P22; Late is also counted in its repair route." />
+      <ColumnChart title="Records per car" columns={allCarsList.map((car) => ({ label: car.carNumber, count: scopedRecords.filter((record) => record.origin.carNumber === car.carNumber).length }))} />
 
       {totalCount === 0 ? (
         <div className="rounded-lg bg-white border border-slate-200 p-6 text-center mb-4">
@@ -320,11 +324,11 @@ export default function ReportsPage() {
           {/* Car breakdown */}
           <section className="rounded-lg bg-white border border-slate-200 p-4">
             <h2 className="font-display font-bold text-base text-slate-900 mb-2.5">
-              Records per car
+              Car breakdown
             </h2>
             <div className="divide-y divide-slate-200">
               {allCarsList.map((c) => {
-                const count = records.filter(
+                const count = scopedRecords.filter(
                   (r) =>
                     r.origin.carName === c.carName &&
                     r.origin.carNumber === c.carNumber

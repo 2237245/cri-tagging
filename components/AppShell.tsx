@@ -35,7 +35,7 @@ export function StatusBadge({
 
   if (status === "Pending") {
     styleClass = "bg-amber-50 text-amber-800 border-amber-300";
-  } else if (status === "Stored") {
+  } else if ((status === "Stored" || status === "P22-Storage")) {
     styleClass = "bg-sky-50 text-sky-800 border-sky-300";
   } else if (status === "Reinstalled") {
     styleClass = "bg-emerald-50 text-emerald-800 border-emerald-300";
@@ -73,7 +73,7 @@ export function getDraftSummaryText(
   resumeHref: string;
 } {
   if (draft.kind === "new-entry") {
-    const typeName = draft.recordType === "box" ? "Box" : "Individual part";
+    const typeName = draft.isList ? "List" : draft.recordType === "box" ? "Box" : "Individual part";
     const originText = formatOriginSummary(draft.origin);
     const title = `${typeName} · ${originText}`;
     const count = draft.contents.length;
@@ -86,22 +86,25 @@ export function getDraftSummaryText(
         ? `${draft.contents[0].partNumber ? `${draft.contents[0].partNumber} · ` : ""}${draft.contents[0].description}`
         : "Origin step in progress";
 
-    let stageLabel = "1 of 3 · Origin";
+    let stageLabel = "1 of 4 · Origin";
     let resumeHref = "/add/origin";
     if (draft.stage === "type") {
       stageLabel = "Type selection";
       resumeHref = "/add";
     } else if (draft.stage === "origin") {
-      stageLabel = "1 of 3 · Origin";
+      stageLabel = "1 of 4 · Origin";
       resumeHref = "/add/origin";
     } else if (draft.stage === "picker") {
       stageLabel =
-        draft.recordType === "box" ? "2 of 3 · Contents" : "2 of 3 · Part";
+        draft.recordType === "box" ? "2 of 4 · Contents" : "2 of 4 · Part";
       resumeHref = "/add/parts";
     } else if (draft.stage === "review") {
-      stageLabel = "3 of 3 · Review";
+      stageLabel = "4 of 4 · Review";
       resumeHref = "/add/review";
     }
+    if (draft.stage === "qa") { stageLabel = "3 of 4 · QA report"; resumeHref = "/add/qa"; }
+    if (draft.isList && (draft.stage === "list" || draft.stage === "picker")) { stageLabel = "1 of 4 · Parts"; resumeHref = "/add/list"; }
+    if (draft.isList && draft.stage === "origin") stageLabel = "2 of 4 · Shared origin";
     return { title, subtitle, stageLabel, resumeHref };
   }
 
@@ -200,7 +203,8 @@ interface AppShellProps {
   title?: string;
   subtitle?: string;
   stepIndicator?: string;
-  stepProgress?: 1 | 2 | 3;
+  stepProgress?: 1 | 2 | 3 | 4;
+  stepCount?: 3 | 4;
   backHref?: string;
   onBack?: () => void;
   backLabel?: string;
@@ -214,6 +218,7 @@ export function AppShell({
   subtitle,
   stepIndicator,
   stepProgress,
+  stepCount = 3,
   backHref,
   onBack,
   backLabel = "Back",
@@ -222,7 +227,7 @@ export function AppShell({
 }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { flash, clearFlashMessage } = useDemoStore();
+  const { flash, clearFlashMessage, role, logOut, persistenceError } = useDemoStore();
   const [moreOpen, setMoreOpen] = useState(false);
 
   const isHomeActive = pathname === "/";
@@ -253,6 +258,12 @@ export function AppShell({
     <div className="min-h-screen flex flex-col bg-[#f8fafc] text-[#0f172a]">
       {/* Global top bar */}
       <header className="no-print sticky top-0 z-30 bg-white border-b border-slate-200">
+        <div className="bg-slate-900 text-white">
+          <div className="max-w-3xl mx-auto px-4 py-1.5 flex items-center justify-between text-xs">
+            <span>Demo role: <strong>{role}</strong></span>
+            <button onClick={() => { logOut(); router.push("/"); }} className="font-semibold px-2 py-1 rounded hover:bg-slate-700">Log out</button>
+          </div>
+        </div>
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <Link
@@ -380,8 +391,8 @@ export function AppShell({
             </div>
 
             {stepProgress && (
-              <div className="max-w-3xl mx-auto px-4 pb-2 grid grid-cols-3 gap-1.5">
-                {[1, 2, 3].map((idx) => (
+              <div className="max-w-3xl mx-auto px-4 pb-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${stepCount}, 1fr)` }}>
+                {Array.from({ length: stepCount }, (_, i) => i + 1).map((idx) => (
                   <div
                     key={idx}
                     className={`h-1 rounded-full ${
@@ -401,6 +412,7 @@ export function AppShell({
           focusedForm ? "pb-10" : "pb-24 md:pb-12"
         }`}
       >
+        {persistenceError && <p role="alert" className="no-print mb-4 p-3 rounded border border-red-300 bg-red-50 text-sm text-red-800">This device is out of browser storage. Changes are visible now but could not be saved for your next visit. Remove a validation photo to free space.</p>}
         {flash && (
           <div
             role="status"

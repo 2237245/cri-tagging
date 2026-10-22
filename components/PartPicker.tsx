@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   Check,
   ChevronDown,
   ChevronUp,
+  FilePlus2,
   ListChecks,
   Plus,
   Search,
@@ -14,11 +16,11 @@ import {
   X,
 } from "lucide-react";
 import {
-  CATALOGUE_ITEMS,
   formatOriginSummary,
   makeCatalogueContent,
   makeManualContent,
 } from "@/lib/seeds";
+import { useDemoStore } from "@/lib/store";
 import { CarNumber, ContentEntry, OriginSelection, RecordType } from "@/lib/types";
 
 interface PartPickerProps {
@@ -48,6 +50,7 @@ export function PartPicker({
   onContinue,
   continueLabel,
 }: PartPickerProps) {
+  const { catalogueItems } = useDemoStore();
   const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
   const [duplicateNotice, setDuplicateNotice] = useState<string | null>(null);
   const [inlineContentsOpen, setInlineContentsOpen] = useState(false);
@@ -59,7 +62,7 @@ export function PartPicker({
   const isBox = recordType === "box";
   const maxReached = isBox && contents.length >= 12;
 
-  const carCatalogue = CATALOGUE_ITEMS.filter((item) =>
+  const carCatalogue = catalogueItems.filter((item) =>
     item.cars.includes(carNumber)
   );
 
@@ -393,9 +396,9 @@ export function PartPicker({
             No catalogue parts matched &ldquo;{searchQuery}&rdquo;
           </div>
           <p className="text-xs text-slate-600 mb-3">
-            Clear the search or enter a manual description for this record.
+            Create a new CAD part number, clear the search, or enter a manual description.
           </p>
-          <div className="flex items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
               onClick={() => onSearchQueryChange("")}
@@ -403,6 +406,17 @@ export function PartPicker({
             >
               Clear search
             </button>
+            <Link
+              href={`/parts/new?returnTo=/add/parts${
+                searchQuery.trim()
+                  ? `&q=${encodeURIComponent(searchQuery.trim())}`
+                  : ""
+              }`}
+              className="px-3.5 py-2 rounded bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center gap-1.5"
+            >
+              <FilePlus2 className="w-3.5 h-3.5" />
+              <span>Create part number</span>
+            </Link>
             <button
               type="button"
               onClick={() => {
@@ -440,8 +454,15 @@ export function PartPicker({
                     onClick={() => handleSelectCatalogueItem(item.key)}
                     className="flex-1 text-left"
                   >
-                    <div className="font-display font-bold text-sm text-slate-900 tabular-nums">
-                      {item.partNumber}
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-display font-bold text-sm text-slate-900 tabular-nums">
+                        {item.partNumber}
+                      </span>
+                      {item.isCustom && (
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-bold uppercase tracking-wider">
+                          New part #
+                        </span>
+                      )}
                     </div>
                     <div className="text-sm text-slate-800 mt-0.5">
                       {item.description}
@@ -504,29 +525,42 @@ export function PartPicker({
         </div>
       )}
 
-      {/* Manual description prompt or inline form (S06-M) */}
+      {/* Manual description prompt or create part number (S06-M) */}
       <div className="rounded-lg bg-white border border-slate-200 p-3.5">
         {!inlineManualOpen ? (
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="text-xs text-slate-700">
               <span className="font-semibold text-slate-900">
                 Cannot find the part?
               </span>{" "}
-              Enter a description instead
+              Create a new CAD part number or enter a one-off description
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                if (onOpenManualView) {
-                  onOpenManualView();
-                } else {
-                  setInlineManualOpen(true);
-                }
-              }}
-              className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold uppercase tracking-wider text-[#dc2626] shrink-0"
-            >
-              Add manual
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <Link
+                href={`/parts/new?returnTo=/add/parts${
+                  searchQuery.trim()
+                    ? `&q=${encodeURIComponent(searchQuery.trim())}`
+                    : ""
+                }`}
+                className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-1.5"
+              >
+                <FilePlus2 className="w-3.5 h-3.5" />
+                <span>Create part #</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  if (onOpenManualView) {
+                    onOpenManualView();
+                  } else {
+                    setInlineManualOpen(true);
+                  }
+                }}
+                className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold uppercase tracking-wider text-[#dc2626]"
+              >
+                Add manual
+              </button>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleManualSubmit} className="space-y-2.5">

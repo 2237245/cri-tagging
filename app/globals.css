@@ -42,4 +42,8 @@ h1, h2, h3, .font-display {
     margin: 0 auto !important;
     max-width: 100% !important;
   }
+  main { padding: 0 !important; max-width: none !important; }
+  .label-stack > .print-only-card { break-after: page; }
+  .label-stack > .print-only-card:last-child { break-after: auto; }
+  .label-content { break-inside: avoid; }
 }

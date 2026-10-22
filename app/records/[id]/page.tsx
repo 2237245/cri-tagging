@@ -20,6 +20,7 @@ import {
   getDraftSummaryText,
   StatusBadge,
 } from "@/components/AppShell";
+import { isStored } from "@/lib/workflow";
 import { useDemoStore } from "@/lib/store";
 import {
   formatDisplayDate,
@@ -35,6 +36,7 @@ function RecordDetailContent() {
   const searchParams = useSearchParams();
   const {
     records,
+    canReview,
     getRecordById,
     activeDraft,
     discardActiveDraft,
@@ -127,8 +129,8 @@ function RecordDetailContent() {
   return (
     <AppShell
       title={isBox ? "Box details" : "Part details"}
-      backHref={fromPending ? "/records?queue=pending" : "/records"}
-      backLabel={fromPending ? "Pending validation" : "Records"}
+      backHref={fromPending && canReview ? "/records?queue=pending" : "/records"}
+      backLabel={fromPending && canReview ? "Pending validation" : "Records"}
     >
       {/* 1. Which box / part? Tracking code and current status */}
       <section className="rounded-lg bg-white border border-slate-200 p-4 mb-3">
@@ -173,7 +175,7 @@ function RecordDetailContent() {
       </section>
 
       {/* 3. Current whereabouts: Storage location, Repair summary, or Reinstalled */}
-      {record.status === "Stored" && record.storage && (
+      {isStored(record.status) && record.storage && (
         <section className="rounded-lg bg-white border border-slate-200 p-4 mb-3">
           <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
             <Warehouse className="w-3.5 h-3.5 text-sky-700" />
@@ -352,7 +354,7 @@ function RecordDetailContent() {
               </div>
             </div>
 
-            {record.status !== "Stored" && (
+            {!isStored(record.status) && (
               <div>
                 <div className="text-slate-500">Last recorded storage</div>
                 <div className="font-medium text-slate-900">
@@ -384,17 +386,23 @@ function RecordDetailContent() {
         )}
       </section>
 
+      {(record.qaReportName || record.validationNote || record.validationPhoto) && <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4 space-y-4">
+        {record.qaReportName && <div><h2 className="text-sm font-bold">QA report <span className="text-xs font-normal text-slate-500">· Sample data</span></h2><p className="text-sm text-slate-700 mt-1">{record.qaReportName}</p></div>}
+        {record.validationNote && <div><h2 className="text-sm font-bold">Validation notes</h2><p className="text-sm text-slate-700 mt-1 whitespace-pre-wrap break-words">{record.validationNote}</p></div>}
+        {record.validationPhoto && <div><h2 className="text-sm font-bold mb-2">Validation photo</h2><img src={record.validationPhoto} alt="Photo recorded during identification check" className="rounded border border-slate-200 max-h-96" /></div>}
+      </section>}
+
       {/* Primary and secondary actions */}
       <div className="flex flex-col gap-2.5">
         {record.status === "Pending" ? (
-          <button
+          canReview ? <button
             type="button"
             onClick={handleStartCheck}
             className="w-full rounded bg-[#dc2626] hover:bg-[#b91c1c] text-white font-semibold py-3 px-4 text-sm inline-flex items-center justify-center gap-2 transition"
           >
             <span>Review &amp; route</span>
             <ArrowRight className="w-4 h-4" />
-          </button>
+          </button> : <p className="text-sm text-slate-600 rounded border border-slate-200 bg-white p-3">Awaiting identification check by a Reviewer.</p>
         ) : (record.status === "P22" || record.status === "P77") &&
           !record.repair ? (
           <>
@@ -443,7 +451,7 @@ function RecordDetailContent() {
           </button>
         )}
 
-        {justRouted && (
+        {justRouted && canReview && (
           <Link
             href="/records?queue=pending"
             className="w-full rounded bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 px-4 text-sm inline-flex items-center justify-center gap-2 transition"

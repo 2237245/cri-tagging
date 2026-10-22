@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { CheckCircle2, Train, Warehouse, Wrench } from "lucide-react";
@@ -12,17 +12,20 @@ import {
   formatStorageAddress,
   statusDisplayLabel,
 } from "@/lib/seeds";
+import { rackIsFull } from "@/lib/workflow";
 import { RecordStatus } from "@/lib/types";
 
 export default function RoutingConfirmPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const {
+    records,
     getRecordById,
     activeDraft,
     commitRoutingDraft,
     setFlashMessage,
   } = useDemoStore();
+  const [error, setError] = useState("");
   const submittingRef = useRef(false);
 
   const record = getRecordById(params.id);
@@ -60,7 +63,7 @@ export default function RoutingConfirmPage() {
   let pageTitle = "Review destination";
 
   if (isGoingToStorage) {
-    proposedStatus = "Stored";
+    proposedStatus = draft.destination === "P22" ? "P22-Storage" : "Stored";
     saveButtonLabel = "Save storage";
     pageTitle = "Review storage";
   } else if (draft.destination === "P22") {
@@ -88,6 +91,11 @@ export default function RoutingConfirmPage() {
   const handleSave = () => {
     if (submittingRef.current) return;
     submittingRef.current = true;
+    if (isGoingToStorage && draft.storage && rackIsFull(records, draft.storage, record.id)) {
+      setError(`${draft.storage.rack} is full. Go back and choose another storage location.`);
+      submittingRef.current = false;
+      return;
+    }
     const wasPending = record.status === "Pending";
     const updated = commitRoutingDraft();
     if (updated) {
@@ -101,6 +109,7 @@ export default function RoutingConfirmPage() {
         `/records/${updated.id}${wasPending ? "?routed=1" : ""}`
       );
     } else {
+      setError("Could not save this routing. Check the destination and storage details.");
       submittingRef.current = false;
     }
   };
@@ -113,11 +122,16 @@ export default function RoutingConfirmPage() {
 
   return (
     <AppShell title={pageTitle} backHref={backHref} focusedForm>
+      {error && <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded p-3 mb-3">{error}</p>}
+      {(draft.validationNote || draft.validationPhoto) && <section className="rounded-lg bg-white border border-slate-200 p-4 mb-3">
+        <h2 className="text-sm font-bold mb-2">Validation evidence</h2>
+        {draft.validationNote && <p className="text-sm whitespace-pre-wrap break-words">{draft.validationNote}</p>}
+        {draft.validationPhoto && <img src={draft.validationPhoto} alt="Validation evidence" className="max-h-40 rounded mt-2" />}
+      </section>}
       {/* Store-first explicit explanation (Spec C7) */}
       {draft.storeFirst && (
         <div className="mb-3 rounded-lg bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs font-semibold text-amber-950">
-          This step saves the record as Stored. Later routing to{" "}
-          {draft.destination} starts from the record&apos;s Update action.
+          {draft.destination === "P22" ? "This saves P22-Storage: headed for P22 and held at the storage address below." : `This saves the record as Stored. Later routing to ${draft.destination} starts from the record’s Update action.`}
         </div>
       )}
 

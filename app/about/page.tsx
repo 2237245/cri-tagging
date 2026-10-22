@@ -37,7 +37,7 @@ export default function AboutDemoPage() {
             <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
               This web application demonstrates the Sleeper component and box
               tagging workflow on a phone or desktop browser without requiring a
-              login or shared database.
+              password or shared database. Choose a sample Operator or Reviewer role to enter.
             </p>
           </div>
         </div>
@@ -48,17 +48,19 @@ export default function AboutDemoPage() {
           How demo persistence and QR links work
         </h3>
         <p>
-          On first visit, the browser loads 12 seeded tracking records alongside
+          On first visit, the browser loads 13 seeded tracking records alongside
           the Sleeper cars, origins, parts catalogue and warehouse storage
           locations. Edits and newly created tags persist in this browser until
           you reset the demo.
         </p>
         <p>
-          Each identification label encodes a portable snapshot in its QR link.
+          Identification labels normally encode a portable snapshot in the QR link.
           Scanning that QR on a second phone opens a local copy of the record
           with its full box contents or part details. Generating a fresh label
           captures the latest local values; an older printed QR opens the
-          snapshot captured when it was generated.
+          snapshot captured when it was generated. Large boxes use a QR that opens
+          the record on this device. Validation photos stay on the device and are
+          not included in shared links. QA reports and rack limits are sample data.
         </p>
       </section>
 
@@ -68,7 +70,7 @@ export default function AboutDemoPage() {
           Restart the demonstration
         </h3>
         <p className="text-xs text-slate-600 mb-3.5">
-          Restore the original 12 seeded records, clear any unsaved draft or
+          Restore the original 13 seeded records, clear any unsaved draft or
           remembered origin, and reset relative dates on this device.
         </p>
 

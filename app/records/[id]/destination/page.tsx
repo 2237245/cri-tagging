@@ -7,6 +7,7 @@ import { ArrowRight, Check, Train } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useDemoStore } from "@/lib/store";
 import { formatOriginSummary } from "@/lib/seeds";
+import { suggestedRoute } from "@/lib/workflow";
 import { RouteDestination } from "@/lib/types";
 
 const DESTINATION_OPTIONS: Array<{
@@ -72,6 +73,7 @@ export default function DestinationSelectionPage() {
     );
   }
 
+  const suggestion = suggestedRoute(routingDraft?.correctedContents ?? record.contents);
   const selectedDestination = routingDraft?.destination;
   const storeFirst = routingDraft?.storeFirst;
 
@@ -180,6 +182,7 @@ export default function DestinationSelectionPage() {
         </div>
       </div>
 
+      {suggestion && <p className="mb-3 text-sm text-sky-800">Part-number ending suggests <strong>{suggestion}</strong>. Choose the destination that applies.</p>}
       {/* Five destination options */}
       <div className="flex flex-col gap-2.5 mb-4">
         {DESTINATION_OPTIONS.map((opt) => {
@@ -188,16 +191,18 @@ export default function DestinationSelectionPage() {
             <button
               key={opt.value}
               type="button"
+              aria-pressed={active}
               onClick={() => handleSelectDestination(opt.value)}
               className={`w-full text-left rounded-lg bg-white border p-3.5 flex items-center justify-between gap-3 transition ${
                 active
                   ? "border-2 border-[#dc2626]"
-                  : "border-slate-200 hover:border-slate-300"
+                  : suggestion === opt.value ? "border-2 border-sky-500 bg-sky-50" : "border-slate-200 hover:border-slate-300"
               }`}
             >
               <div>
                 <div className="font-display font-bold text-base text-slate-900">
                   {opt.label}
+                  {suggestion === opt.value && <span className="ml-2 text-xs font-semibold text-sky-700">Suggested</span>}
                 </div>
                 <div className="text-xs text-slate-600 mt-0.5">
                   {opt.supportingText}
@@ -224,8 +229,7 @@ export default function DestinationSelectionPage() {
             Store it before it goes there?
           </h2>
           <p className="text-xs text-slate-600 mb-3">
-            Choosing to store first saves the record as Stored at a warehouse
-            address.
+            {selectedDestination === "P22" ? "Choosing to store first saves P22-Storage and the storage address." : "Choosing to store first saves the record as Stored at a warehouse address."}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button

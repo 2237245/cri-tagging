@@ -51,6 +51,7 @@ export default function AddPartsPage() {
 
   const handleContentsChange = (nextContents: ContentEntry[]) => {
     startOrUpdateNewEntryDraft((prev) => ({
+      ...prev,
       kind: "new-entry",
       recordType: prev?.recordType ?? recordType,
       stage: "picker",
@@ -62,6 +63,7 @@ export default function AddPartsPage() {
 
   const handleSearchQueryChange = (q: string) => {
     startOrUpdateNewEntryDraft((prev) => ({
+      ...prev,
       kind: "new-entry",
       recordType: prev?.recordType ?? recordType,
       stage: "picker",
@@ -73,21 +75,23 @@ export default function AddPartsPage() {
 
   const handleContinue = () => {
     startOrUpdateNewEntryDraft((prev) => ({
+      ...prev,
       kind: "new-entry",
       recordType: prev?.recordType ?? recordType,
-      stage: "review",
+      stage: "qa",
       origin: prev?.origin ?? origin,
       contents: prev?.contents ?? contents,
       searchQuery: prev?.searchQuery ?? searchQuery,
     }));
-    router.push("/add/review");
+    router.push("/add/qa");
   };
 
   return (
     <AppShell
       title={isBox ? "Choose box contents" : "Choose a part"}
-      stepIndicator={isBox ? "2 of 3 · Contents" : "2 of 3 · Part"}
+      stepIndicator={isBox ? "2 of 4 · Contents" : "2 of 4 · Part"}
       stepProgress={2}
+      stepCount={4}
       backHref="/add/origin"
       focusedForm
       rightAction={
@@ -114,7 +118,7 @@ export default function AddPartsPage() {
         onOpenContentsView={() => router.push("/add/contents")}
         onOpenManualView={() => router.push("/add/manual")}
         onContinue={handleContinue}
-        continueLabel={isBox ? "Review box" : "Review part"}
+        continueLabel="Continue to QA report"
       />
     </AppShell>
   );
