@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { useDemoStore } from "@/lib/store";
+import { isStored } from "@/lib/workflow";
 import {
   ActiveDraft,
   RecordStatus,
@@ -35,7 +36,7 @@ export function StatusBadge({
 
   if (status === "Pending") {
     styleClass = "bg-amber-50 text-amber-800 border-amber-300";
-  } else if ((status === "Stored" || status === "P22-Storage")) {
+  } else if (isStored(status)) {
     styleClass = "bg-sky-50 text-sky-800 border-sky-300";
   } else if (status === "Reinstalled") {
     styleClass = "bg-emerald-50 text-emerald-800 border-emerald-300";
@@ -86,25 +87,25 @@ export function getDraftSummaryText(
         ? `${draft.contents[0].partNumber ? `${draft.contents[0].partNumber} · ` : ""}${draft.contents[0].description}`
         : "Origin step in progress";
 
-    let stageLabel = "1 of 4 · Origin";
+    let stageLabel = "1 of 3 · Origin";
     let resumeHref = "/add/origin";
     if (draft.stage === "type") {
       stageLabel = "Type selection";
       resumeHref = "/add";
     } else if (draft.stage === "origin") {
-      stageLabel = "1 of 4 · Origin";
+      stageLabel = "1 of 3 · Origin";
       resumeHref = "/add/origin";
     } else if (draft.stage === "picker") {
       stageLabel =
-        draft.recordType === "box" ? "2 of 4 · Contents" : "2 of 4 · Part";
+        draft.recordType === "box" ? "2 of 3 · Contents" : "2 of 3 · Part";
       resumeHref = "/add/parts";
     } else if (draft.stage === "review") {
-      stageLabel = "4 of 4 · Review";
+      stageLabel = "3 of 3 · Review";
       resumeHref = "/add/review";
     }
-    if (draft.stage === "qa") { stageLabel = "3 of 4 · QA report"; resumeHref = "/add/qa"; }
-    if (draft.isList && (draft.stage === "list" || draft.stage === "picker")) { stageLabel = "1 of 4 · Parts"; resumeHref = "/add/list"; }
-    if (draft.isList && draft.stage === "origin") stageLabel = "2 of 4 · Shared origin";
+    if (draft.stage === "qa") { stageLabel = "3 of 3 · Review"; resumeHref = "/add/review"; }
+    if (draft.isList && (draft.stage === "list" || draft.stage === "picker")) { stageLabel = "1 of 3 · Parts"; resumeHref = "/add/list"; }
+    if (draft.isList && draft.stage === "origin") stageLabel = "2 of 3 · Shared origin";
     return { title, subtitle, stageLabel, resumeHref };
   }
 

@@ -15,6 +15,7 @@ import { PartPicker } from "@/components/PartPicker";
 import { useDemoStore } from "@/lib/store";
 import { formatOriginLocationOnly } from "@/lib/seeds";
 import { prepareValidationPhoto } from "@/lib/photo";
+import { SAMPLE_QA_REPORTS } from "@/lib/workflow";
 import { ContentEntry } from "@/lib/types";
 
 export default function CheckIdentificationPage() {
@@ -226,6 +227,20 @@ export default function CheckIdentificationPage() {
             );
           })}
         </div>
+      </section>
+
+      <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <label htmlFor="validation-qa-report" className="text-sm font-bold">QA report <span className="font-normal text-slate-500">(optional)</span></label>
+          <span className="rounded bg-sky-50 px-2 py-1 text-xs text-sky-800">Sample data</span>
+        </div>
+        <select id="validation-qa-report" value={routingDraft?.qaReportName ?? record.qaReportName ?? ""}
+          onChange={(e) => startOrUpdateRoutingDraft(record.id, (prev) => ({ kind: "routing", recordId: record.id, stage: "check", ...prev, qaReportName: e.target.value }))}
+          className="w-full rounded border border-slate-300 bg-white p-3 text-sm">
+          <option value="">No report attached</option>
+          {SAMPLE_QA_REPORTS.map((name) => <option key={name} value={name}>{name}</option>)}
+        </select>
+        <p className="text-xs text-slate-500 mt-2">Choose an example report to link during validation.</p>
       </section>
 
       <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4 space-y-4">

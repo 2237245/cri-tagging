@@ -1,0 +1,11 @@
+# Local Next.js output, including the separate verification build.
+.next/
+.next-*/
+
+# Local dependencies, tooling state and environment files.
+node_modules/
+.git/
+.vercel/
+.env*
+*.tsbuildinfo
+.DS_Store

@@ -386,6 +386,11 @@ function RecordDetailContent() {
         )}
       </section>
 
+      {record.identificationPhoto && <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4">
+        <h2 className="text-sm font-bold mb-2">Part photo</h2>
+        <img src={record.identificationPhoto} alt="Part identification" className="rounded border border-slate-200 max-h-96" />
+      </section>}
+
       {(record.qaReportName || record.validationNote || record.validationPhoto) && <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4 space-y-4">
         {record.qaReportName && <div><h2 className="text-sm font-bold">QA report <span className="text-xs font-normal text-slate-500">· Sample data</span></h2><p className="text-sm text-slate-700 mt-1">{record.qaReportName}</p></div>}
         {record.validationNote && <div><h2 className="text-sm font-bold">Validation notes</h2><p className="text-sm text-slate-700 mt-1 whitespace-pre-wrap break-words">{record.validationNote}</p></div>}

@@ -198,22 +198,22 @@ export default function AddOriginPage() {
       ...prev,
       kind: "new-entry",
       recordType: prev?.recordType ?? recordType,
-      stage: prev?.isList ? "qa" : "picker",
+      stage: prev?.isList ? "review" : "picker",
       origin,
       contents: prev?.contents ?? contents,
       searchQuery: prev?.searchQuery ?? "",
     }));
 
-    router.push(existingNewDraft?.isList ? "/add/qa" : "/add/parts");
+    router.push(existingNewDraft?.isList ? "/add/review" : "/add/parts");
   };
 
   return (
     <AppShell
       title={existingNewDraft?.isList ? "Shared place on the car" : "Where did this part come from?"}
       subtitle="Project: Sleeper"
-      stepIndicator={existingNewDraft?.isList ? "2 of 4 · Shared origin" : "1 of 4 · Origin"}
+      stepIndicator={existingNewDraft?.isList ? "2 of 3 · Shared origin" : "1 of 3 · Origin"}
       stepProgress={existingNewDraft?.isList ? 2 : 1}
-      stepCount={4}
+      stepCount={3}
       backHref={existingNewDraft?.isList ? "/add/list" : "/add"}
       focusedForm
       rightAction={
@@ -416,7 +416,7 @@ export default function AddOriginPage() {
           className="w-full rounded bg-[#dc2626] hover:bg-[#b91c1c] text-white font-semibold py-3 px-4 text-sm inline-flex items-center justify-center gap-2 transition"
         >
           <span>
-            {existingNewDraft?.isList ? "Continue to QA report" : recordType === "box" ? "Choose contents" : "Choose part"}
+            {existingNewDraft?.isList ? "Review list" : recordType === "box" ? "Choose contents" : "Choose part"}
           </span>
           <ArrowRight className="w-4 h-4" />
         </button>

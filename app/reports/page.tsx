@@ -163,7 +163,7 @@ export default function ReportsPage() {
         </div>
       </section>
 
-      <ColumnChart title="Parts overview" columns={reportColumns(scopedRecords)} note="A box counts as one record. P22 and P77 include repairs in progress. P22-Storage counts under both Stored and P22; Late is also counted in its repair route." />
+      <ColumnChart title="Parts overview" columns={reportColumns(scopedRecords)} note="A box counts as one record. P22 and P77 include repairs in progress. Stored routes count under both Stored and their destination; Late is also counted in its repair route." />
       <ColumnChart title="Records per car" columns={allCarsList.map((car) => ({ label: car.carNumber, count: scopedRecords.filter((record) => record.origin.carNumber === car.carNumber).length }))} />
 
       {totalCount === 0 ? (

@@ -63,7 +63,7 @@ export default function RoutingConfirmPage() {
   let pageTitle = "Review destination";
 
   if (isGoingToStorage) {
-    proposedStatus = draft.destination === "P22" ? "P22-Storage" : "Stored";
+    proposedStatus = draft.destination === "Storage" ? "Stored" : `${draft.destination}-Storage`;
     saveButtonLabel = "Save storage";
     pageTitle = "Review storage";
   } else if (draft.destination === "P22") {
@@ -131,7 +131,7 @@ export default function RoutingConfirmPage() {
       {/* Store-first explicit explanation (Spec C7) */}
       {draft.storeFirst && (
         <div className="mb-3 rounded-lg bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs font-semibold text-amber-950">
-          {draft.destination === "P22" ? "This saves P22-Storage: headed for P22 and held at the storage address below." : `This saves the record as Stored. Later routing to ${draft.destination} starts from the record’s Update action.`}
+          {`This saves ${draft.destination}-Storage: headed for ${draft.destination} and held at the storage address below.`}
         </div>
       )}
 

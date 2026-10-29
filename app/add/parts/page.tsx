@@ -14,6 +14,7 @@ export default function AddPartsPage() {
     getInitialOriginForNewEntry,
     startOrUpdateNewEntryDraft,
     discardActiveDraft,
+    role,
   } = useDemoStore();
 
   const existingNewDraft =
@@ -78,20 +79,20 @@ export default function AddPartsPage() {
       ...prev,
       kind: "new-entry",
       recordType: prev?.recordType ?? recordType,
-      stage: "qa",
+      stage: "review",
       origin: prev?.origin ?? origin,
       contents: prev?.contents ?? contents,
       searchQuery: prev?.searchQuery ?? searchQuery,
     }));
-    router.push("/add/qa");
+    router.push("/add/review");
   };
 
   return (
     <AppShell
       title={isBox ? "Choose box contents" : "Choose a part"}
-      stepIndicator={isBox ? "2 of 4 · Contents" : "2 of 4 · Part"}
+      stepIndicator={isBox ? "2 of 3 · Contents" : "2 of 3 · Part"}
       stepProgress={2}
-      stepCount={4}
+      stepCount={3}
       backHref="/add/origin"
       focusedForm
       rightAction={
@@ -118,7 +119,8 @@ export default function AddPartsPage() {
         onOpenContentsView={() => router.push("/add/contents")}
         onOpenManualView={() => router.push("/add/manual")}
         onContinue={handleContinue}
-        continueLabel="Continue to QA report"
+        continueLabel="Review tag"
+        allowNewParts={role !== "Operator"}
       />
     </AppShell>
   );

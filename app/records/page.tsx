@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Clock,
   Search,
-  SlidersHorizontal,
   Train,
   X,
 } from "lucide-react";
@@ -66,7 +65,6 @@ function RecordsContent() {
   const [appliedStatus, setAppliedStatus] = useState(initialStatus);
 
   // Filter panel draft state
-  const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const [draftCarName, setDraftCarName] = useState(initialCarName);
   const [draftCarNumber, setDraftCarNumber] = useState(initialCarNumber);
   const [draftType, setDraftType] = useState<"all" | "individual" | "box">(
@@ -95,6 +93,10 @@ function RecordsContent() {
     setAppliedCarNumber(cNum);
     setAppliedType(t);
     setAppliedStatus(s);
+    setDraftCarName(cName);
+    setDraftCarNumber(cNum);
+    setDraftType(t);
+    setDraftStatus(s);
   }, [searchParams]);
 
   useEffect(() => {
@@ -135,14 +137,6 @@ function RecordsContent() {
     router.replace(qs ? `/records?${qs}` : "/records", { scroll: false });
   };
 
-  const handleOpenFilterPanel = () => {
-    setDraftCarName(appliedCarName);
-    setDraftCarNumber(appliedCarNumber);
-    setDraftType(appliedType);
-    setDraftStatus(isPendingQueue ? "Pending" : appliedStatus);
-    setFilterPanelOpen(true);
-  };
-
   const handleDraftCarNameChange = (value: string) => {
     setDraftCarName(value);
     if (value === "all") {
@@ -164,7 +158,6 @@ function RecordsContent() {
     setAppliedType(draftType);
     const finalStatus = isPendingQueue ? "Pending" : draftStatus;
     setAppliedStatus(finalStatus);
-    setFilterPanelOpen(false);
     syncUrlParams({
       carName: draftCarName,
       carNumber: draftCarNumber,
@@ -321,18 +314,6 @@ function RecordsContent() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenFilterPanel}
-          className={`h-10 px-3 rounded border text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0 ${
-            hasActiveFilters
-              ? "bg-slate-900 text-white border-slate-900"
-              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-          }`}
-        >
-          <SlidersHorizontal className="w-4 h-4" />
-          <span>Filters</span>
-        </button>
       </div>
 
       {/* Mode switch pill between All Records and Pending validation */}
@@ -398,20 +379,14 @@ function RecordsContent() {
         </div>
       )}
 
-      {/* Filter panel modal/drawer */}
-      {filterPanelOpen && (
+      {/* Always-visible filters */}
+      {(
         <div className="mb-4 rounded-lg bg-white border border-slate-300 p-4 shadow-md">
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-display font-bold text-base text-slate-900">
               Filter records
             </h2>
-            <button
-              type="button"
-              onClick={() => setFilterPanelOpen(false)}
-              className="text-xs font-semibold text-slate-500 hover:text-slate-800"
-            >
-              Cancel
-            </button>
+
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
@@ -501,10 +476,10 @@ function RecordsContent() {
           <div className="flex items-center justify-end gap-2">
             <button
               type="button"
-              onClick={() => setFilterPanelOpen(false)}
+              onClick={handleClearAllFilters}
               className="px-3.5 py-2 rounded border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50"
             >
-              Cancel
+              Clear filters
             </button>
             <button
               type="button"

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   Check,
   Copy,
@@ -20,6 +20,7 @@ import {
 } from "@/lib/seeds";
 import { IdentificationLabel } from "@/components/IdentificationLabel";
 import { RecordStatus } from "@/lib/types";
+import { isStored } from "@/lib/workflow";
 
 function getDestinationLabelText(status: RecordStatus): string | null {
   switch (status) {
@@ -28,7 +29,10 @@ function getDestinationLabelText(status: RecordStatus): string | null {
     case "Stored":
       return "Storage";
     case "P22-Storage":
-      return "P22-Storage";
+    case "P77-Storage":
+    case "Salvage-Storage":
+    case "Trash-Storage":
+      return status;
     case "P22":
     case "At CAD Workshop":
       return "P22";
@@ -47,6 +51,7 @@ function getDestinationLabelText(status: RecordStatus): string | null {
 export default function RecordLabelPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { getRecordById } = useDemoStore();
 
   const record = getRecordById(params.id);
@@ -109,6 +114,7 @@ export default function RecordLabelPage() {
       backLabel="Back"
       focusedForm
     >
+      {searchParams.get("created") && <p className="no-print mb-4 rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm font-semibold text-sky-900">Tag created. Print and attach the label.</p>}
       {/* Switch between Identification label and Destination label */}
       <div className="no-print mb-4 flex items-center justify-between gap-2 flex-wrap">
         <div className="inline-flex rounded bg-slate-200/80 p-0.5 text-xs font-semibold">
@@ -191,7 +197,7 @@ export default function RecordLabelPage() {
             </span>
           </div>
 
-          {(destinationRouteText === "Storage" || destinationRouteText === "P22-Storage") && record.storage && (
+          {isStored(record.status) && record.storage && (
             <div className="rounded bg-slate-50 border border-slate-200 p-3">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
                 <Warehouse className="w-3.5 h-3.5 text-sky-700" />
@@ -215,6 +221,8 @@ export default function RecordLabelPage() {
           <Printer className="w-4 h-4" />
           <span>Print label</span>
         </button>
+
+        {isBox && <Link href={`/records/${record.id}/contents`} className="w-full rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold py-3 px-4 text-sm text-center">Print box contents</Link>}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button

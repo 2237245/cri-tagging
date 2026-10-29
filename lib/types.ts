@@ -18,6 +18,9 @@ export type RecordStatus =
   | "Pending"
   | "Stored"
   | "P22-Storage"
+  | "P77-Storage"
+  | "Salvage-Storage"
+  | "Trash-Storage"
   | "P22"
   | "P77"
   | "At CAD Workshop"
@@ -103,9 +106,10 @@ export interface TrackingRecord {
   contents: ContentEntry[];
   status: RecordStatus;
   qaReportName?: string;
+  identificationPhoto?: string;
   validationNote?: string;
   validationPhoto?: string; // resized image data URL, kept on this device
-  storage?: StorageAddress; // active for Stored / P22-Storage, otherwise last recorded storage
+  storage?: StorageAddress; // active for Stored / route-Storage, otherwise last recorded storage
   repair?: RepairDetails; // active if status in repair, otherwise last recorded repair
   reinstallation?: ReinstallationDetails;
   createdAt: string; // YYYY-MM-DD
@@ -123,6 +127,7 @@ export interface NewEntryDraft {
   stage: "type" | "list" | "origin" | "picker" | "qa" | "review";
   isList?: boolean;
   qaReportName?: string;
+  identificationPhoto?: string;
   origin: OriginSelection;
   contents: ContentEntry[];
   searchQuery?: string;
@@ -135,6 +140,7 @@ export interface RoutingDraft {
   recordId: string;
   stage: "check" | "destination" | "storage" | "repair" | "confirm";
   correctedContents?: ContentEntry[];
+  qaReportName?: string;
   validationNote?: string;
   validationPhoto?: string;
   destination?: RouteDestination;

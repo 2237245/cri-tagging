@@ -87,9 +87,9 @@ export default function AddManualPage() {
   return (
     <AppShell
       title="Manual part description"
-      stepIndicator={isBox ? "2 of 4 · Contents" : "2 of 4 · Part"}
+      stepIndicator={isBox ? "2 of 3 · Contents" : "2 of 3 · Part"}
       stepProgress={2}
-      stepCount={4}
+      stepCount={3}
       backHref="/add/parts"
       focusedForm
     >

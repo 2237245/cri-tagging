@@ -229,7 +229,7 @@ export default function DestinationSelectionPage() {
             Store it before it goes there?
           </h2>
           <p className="text-xs text-slate-600 mb-3">
-            {selectedDestination === "P22" ? "Choosing to store first saves P22-Storage and the storage address." : "Choosing to store first saves the record as Stored at a warehouse address."}
+            {`Choosing to store first saves ${selectedDestination}-Storage and the storage address.`}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button

@@ -119,7 +119,7 @@ export default function HomePage() {
             </div>
             <div className="min-w-0">
               <div className="font-display font-bold text-base sm:text-lg leading-tight">
-                Add parts
+                Stripping-P1
               </div>
               <div className="text-xs sm:text-sm text-red-50 mt-0.5">
                 Individual part, box, or list

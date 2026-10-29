@@ -316,7 +316,8 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     if (!carName || !carNumber || !mainLocation || !draft.contents.length) return [];
     const today = getTodayISO();
     const maxSort = Math.max(120, ...prev.records.map((r) => r.updatedSortOrder));
-    const groups = draft.isList && draft.recordType === "individual"
+    const recordType = draft.isList ? "individual" : draft.recordType;
+    const groups = draft.isList
       ? draft.contents.map((entry) => [entry]) : [draft.contents];
     const created: TrackingRecord[] = [];
     let sequence = prev.nextSequence;
@@ -325,11 +326,11 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       sequence = suffix + 1;
       created.push({
         id: `REC-${crypto.randomUUID()}`,
-        code: generateTrackingCode(draft.recordType, carName, carNumber, mainLocation, suffix),
-        type: draft.recordType,
+        code: generateTrackingCode(recordType, carName, carNumber, mainLocation, suffix),
+        type: recordType,
         origin: { ...draft.origin, carName, carNumber, mainLocation },
         contents: contents.map((entry) => ({ ...entry })),
-        qaReportName: draft.qaReportName || undefined,
+        identificationPhoto: !draft.isList && recordType === "individual" ? draft.identificationPhoto : undefined,
         status: "Pending",
         createdAt: today,
         createdBy: prev.role,
@@ -397,7 +398,7 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
             rackColumn: draft.storage.rackColumn,
             rackLevel: draft.storage.rackLevel,
           };
-      nextStatus = draft.destination === "P22" ? "P22-Storage" : "Stored";
+      nextStatus = draft.destination === "Storage" ? "Stored" : `${draft.destination}-Storage`;
       nextStorage = fullAddr;
       nextLastUsedStorage = fullAddr;
     } else if (draft.destination === "P22" || draft.destination === "P77") {
@@ -431,6 +432,7 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     const nextRecord: TrackingRecord = {
       ...target,
       contents: nextContents,
+      qaReportName: draft.qaReportName ?? target.qaReportName,
       validationNote: draft.validationNote ?? target.validationNote,
       validationPhoto: draft.validationPhoto ?? target.validationPhoto,
       status: nextStatus,

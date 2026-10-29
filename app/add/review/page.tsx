@@ -7,6 +7,7 @@ import { CheckCircle2, ChevronDown, ChevronUp, Train } from "lucide-react";
 import { AppShell, StatusBadge } from "@/components/AppShell";
 import { useDemoStore } from "@/lib/store";
 import { formatOriginLocationOnly } from "@/lib/seeds";
+import { prepareValidationPhoto } from "@/lib/photo";
 
 export default function AddReviewPage() {
   const router = useRouter();
@@ -15,10 +16,13 @@ export default function AddReviewPage() {
     commitNewEntryDraft,
     setFlashMessage,
     discardActiveDraft,
+    startOrUpdateNewEntryDraft,
   } = useDemoStore();
 
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const submittingRef = useRef(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState("");
 
   const draft = activeDraft?.kind === "new-entry" ? activeDraft : null;
 
@@ -26,10 +30,10 @@ export default function AddReviewPage() {
     return (
       <AppShell
         title="Review tag"
-        stepIndicator="4 of 4 · Review"
-        stepProgress={4}
-      stepCount={4}
-        backHref="/add/qa"
+        stepIndicator="3 of 3 · Review"
+        stepProgress={3}
+        stepCount={3}
+        backHref="/add"
         focusedForm
       >
         <div className="rounded-lg bg-white border border-slate-200 p-6 text-center">
@@ -60,7 +64,7 @@ export default function AddReviewPage() {
       );
       router.push(draft.isList
         ? `/labels?ids=${created.map((record) => encodeURIComponent(record.id)).join(",")}`
-        : `/records/${created[0].id}?created=1`);
+        : `/records/${created[0].id}/label?created=1`);
     } else {
       submittingRef.current = false;
     }
@@ -69,10 +73,10 @@ export default function AddReviewPage() {
   return (
     <AppShell
       title={draft.isList ? "Review list" : isBox ? "Review box" : "Review part"}
-      stepIndicator="4 of 4 · Review"
-      stepProgress={4}
-      stepCount={4}
-      backHref="/add/qa"
+      stepIndicator="3 of 3 · Review"
+      stepProgress={3}
+      stepCount={3}
+      backHref={draft.isList ? "/add/origin" : "/add/parts"}
       focusedForm
       rightAction={
         <button
@@ -198,15 +202,33 @@ export default function AddReviewPage() {
         </div>
       </section>
 
-      <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4">
-        <div className="flex justify-between gap-3 mb-2"><h2 className="text-sm font-bold">QA report</h2><Link href="/add/qa" className="text-xs font-semibold text-red-600">Change</Link></div>
-        <p className="text-sm text-slate-700">{draft.qaReportName || "No report attached"}</p>
-        {draft.qaReportName && <p className="text-xs text-slate-500 mt-1">Sample report{draft.isList && !isBox ? " · Attached to every new tag" : ""}</p>}
-      </section>
+      {!draft.isList && !isBox && <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4">
+        <label htmlFor="identification-photo" className="block text-sm font-bold mb-2">Part photo <span className="font-normal text-slate-500">(optional)</span></label>
+        <input id="identification-photo" type="file" accept="image/*" className="block w-full text-sm file:mr-3 file:rounded file:border file:border-slate-300 file:bg-slate-50 file:px-3 file:py-2"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            setPhotoBusy(true); setPhotoError("");
+            try {
+              const photo = await prepareValidationPhoto(file);
+              startOrUpdateNewEntryDraft(() => ({ ...draft, identificationPhoto: photo }));
+            } catch { setPhotoError("Try a JPEG or PNG image."); }
+            finally { setPhotoBusy(false); }
+          }} />
+        <button type="button" onClick={() => startOrUpdateNewEntryDraft(() => ({ ...draft, identificationPhoto: "/demo-part-photo.svg" }))} className="text-xs font-semibold text-sky-700 mt-3 hover:underline">Use a sample image</button>
+        <p className="text-xs text-slate-500 mt-2">Take a photo or choose an image to help identify this part.</p>
+        {photoBusy && <p className="text-xs mt-2">Preparing photo…</p>}
+        {photoError && <p className="text-xs text-red-700 mt-2">{photoError}</p>}
+        {draft.identificationPhoto && <div className="mt-3">
+          <img src={draft.identificationPhoto} alt="Part identification preview" className="max-h-64 rounded border border-slate-200" />
+          <button type="button" onClick={() => startOrUpdateNewEntryDraft(() => ({ ...draft, identificationPhoto: undefined }))} className="text-xs font-semibold text-red-600 mt-2">Remove photo</button>
+        </div>}
+      </section>}
       <p className="text-xs text-slate-600 mb-3">Saved as Pending. A Reviewer checks identification separately.</p>
       <button
         type="button"
         onClick={handleCreate}
+        disabled={photoBusy}
         className="w-full rounded bg-[#dc2626] hover:bg-[#b91c1c] text-white font-semibold py-3 px-4 text-sm inline-flex items-center justify-center gap-2 transition"
       >
         <CheckCircle2 className="w-4 h-4" />

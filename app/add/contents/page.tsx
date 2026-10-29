@@ -38,9 +38,9 @@ export default function AddContentsViewPage() {
       subtitle={`${contents.length} ${
         contents.length === 1 ? "content entry" : "content entries"
       } in this unsaved box draft`}
-      stepIndicator="2 of 4 · Contents"
+      stepIndicator="2 of 3 · Contents"
       stepProgress={2}
-      stepCount={4}
+      stepCount={3}
       backHref="/add/parts"
       backLabel="Back to catalogue"
       focusedForm
@@ -98,10 +98,10 @@ export default function AddContentsViewPage() {
         <button
           type="button"
           disabled={contents.length === 0}
-          onClick={() => router.push("/add/qa")}
+          onClick={() => router.push("/add/review")}
           className="flex-1 rounded bg-[#dc2626] hover:bg-[#b91c1c] disabled:bg-slate-300 text-white font-semibold py-3 px-4 text-sm inline-flex items-center justify-center gap-2"
         >
-          <span>Continue to QA report</span>
+          <span>Review box</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>

@@ -163,7 +163,7 @@ export const SAMPLE_RACK_CAPACITIES: Record<string, number> = {
 };
 
 export function isStored(status: TrackingRecord["status"]): boolean {
-  return status === "Stored" || status === "P22-Storage";
+  return status === "Stored" || status.endsWith("-Storage");
 }
 
 export function suggestedRoute(contents: ContentEntry[]): "P22" | "P77" | null {
@@ -192,12 +192,12 @@ export function reportColumns(records: TrackingRecord[]) {
   return [
     { label: "Total Parts", count: records.length },
     { label: "Pending Parts", count: count("Pending") },
-    { label: "Stored", count: count("Stored", "P22-Storage") },
+    { label: "Stored", count: records.filter((r) => isStored(r.status)).length },
     { label: "P22", count: count("P22", "At CAD Workshop", "P22-Storage") },
-    { label: "P77", count: count("P77", "At Supplier") },
+    { label: "P77", count: count("P77", "At Supplier", "P77-Storage") },
     { label: "Late", count: records.filter((r) => isRecordLate(r)).length },
     { label: "Reinstalled Parts", count: count("Reinstalled") },
-    { label: "Salvage", count: count("Salvage") },
-    { label: "Trash", count: count("Trash") },
+    { label: "Salvage", count: count("Salvage", "Salvage-Storage") },
+    { label: "Trash", count: count("Trash", "Trash-Storage") },
   ];
 }

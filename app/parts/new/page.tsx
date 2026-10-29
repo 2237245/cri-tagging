@@ -119,18 +119,20 @@ export default function CreatePartNumberPage() {
     [catalogueItems, generatedPartNumber]
   );
 
-  const magicMatches = useMemo(() => {
-    const q = magicQuery.trim().toLowerCase();
-    if (!q) return [];
-    return catalogueItems
-      .filter(
-        (item) =>
-          item.partNumber.toLowerCase().includes(q) ||
-          item.description.toLowerCase().includes(q) ||
-          item.fullDescription.toLowerCase().includes(q)
-      )
-      .slice(0, 5);
-  }, [catalogueItems, magicQuery]);
+  // A few aliases demonstrate the idea; this is not an AI search service.
+  const normalizeDemoSearch = (value: string) => value.toLowerCase()
+    .replace(/\bstainless(?:\s+steel)?\b/g, "sst").replace(/valev/g, "valve")
+    .replace(/[^a-z0-9]+/g, " ").trim();
+  const findPossibleParts = (value: string) => {
+    const words = normalizeDemoSearch(value).split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    return catalogueItems.filter((item) => {
+      const text = normalizeDemoSearch(`${item.partNumber} ${item.description}`);
+      return words.every((word) => text.includes(word));
+    }).slice(0, 5);
+  };
+  const magicMatches = findPossibleParts(magicQuery);
+  const descriptionMatches = findPossibleParts(description);
 
   const allCarsList = useMemo(
     () => [
@@ -220,9 +222,9 @@ export default function CreatePartNumberPage() {
       return;
     }
 
-    if (magicMatches.length > 0 && !confirmedNotDuplicate) {
+    if ((magicMatches.length > 0 || descriptionMatches.length > 0) && !confirmedNotDuplicate) {
       setError(
-        "Magic Search found similar parts. Tick the confirmation box in Step 1 if you still need a new part number."
+        "Review the possible existing parts and confirm if you still need a new part number."
       );
       return;
     }
@@ -313,6 +315,25 @@ export default function CreatePartNumberPage() {
     router.push(returnTo || "/reference");
   };
 
+  const renderSuggestions = (matches: typeof catalogueItems) => (
+    <div className="rounded-lg border border-amber-300 bg-amber-50/70 p-3 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-bold text-amber-950">Possible existing parts</h3>
+        <span className="rounded bg-white px-2 py-1 text-[11px] font-semibold text-amber-800">Demo suggestions</span>
+      </div>
+      <div className="space-y-2">{matches.map((item) => (
+        <div key={item.key} className="flex items-start justify-between gap-3 rounded border border-amber-200 bg-white p-3 text-xs">
+          <div><div className="font-bold text-sky-900">{item.partNumber}</div><p className="mt-1 text-slate-700">{item.description}</p></div>
+          <button type="button" onClick={() => handleUseExistingPart(item.key, item.partNumber)} className="shrink-0 rounded bg-slate-900 px-3 py-2 font-semibold text-white">{returnTo ? "Use existing" : "View catalogue"}</button>
+        </div>
+      ))}</div>
+      <label className="flex cursor-pointer items-start gap-2 text-xs font-semibold text-amber-950">
+        <input type="checkbox" checked={confirmedNotDuplicate} onChange={(e) => setConfirmedNotDuplicate(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-red-600" />
+        I reviewed these suggestions and still want to create a new part number.
+      </label>
+    </div>
+  );
+
   const backHref = returnTo || "/";
 
   return (
@@ -345,7 +366,7 @@ export default function CreatePartNumberPage() {
                 Step 1 of 3 · Avoid duplicates
               </span>
               <h2 className="font-display font-bold text-base text-slate-900 mt-0.5">
-                Magic Search (check existing database first)
+                Magic Search (check the demo catalogue first)
               </h2>
             </div>
             <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 shrink-0">
@@ -369,7 +390,7 @@ export default function CreatePartNumberPage() {
                 const val = e.target.value;
                 setMagicQuery(val);
                 setConfirmedNotDuplicate(false);
-                if (!description.trim() && val.trim()) {
+                if (!description.trim() || description === magicQuery) {
                   setDescription(val);
                 }
               }}
@@ -388,6 +409,11 @@ export default function CreatePartNumberPage() {
             )}
           </div>
 
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span>Try an example:</span>
+            {["stainless", "stainless steel valve", "valev"].map((example) => <button key={example} type="button" onClick={() => { setMagicQuery(example); setConfirmedNotDuplicate(false); }} className="rounded border border-slate-300 bg-white px-2 py-1 font-semibold text-sky-800 hover:bg-sky-50">{example}</button>)}
+          </div>
+
           {magicQuery.trim() !== "" && (
             <div className="space-y-2 pt-1">
               {magicMatches.length === 0 ? (
@@ -395,8 +421,7 @@ export default function CreatePartNumberPage() {
                   <div className="flex items-center gap-2 font-semibold">
                     <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                     <span>
-                      No existing part matches &ldquo;{magicQuery.trim()}&rdquo;
-                      — safe to create a new part number.
+                      No matches found in this demo catalogue for &ldquo;{magicQuery.trim()}&rdquo;.
                     </span>
                   </div>
                   {description.trim() !== magicQuery.trim() && (
@@ -410,54 +435,7 @@ export default function CreatePartNumberPage() {
                   )}
                 </div>
               ) : (
-                <div className="rounded border border-amber-300 bg-amber-50/70 p-3 space-y-2.5">
-                  <div className="text-xs font-bold text-amber-950">
-                    Found {magicMatches.length} similar existing{" "}
-                    {magicMatches.length === 1 ? "part" : "parts"}:
-                  </div>
-                  <div className="space-y-1.5">
-                    {magicMatches.map((item) => (
-                      <div
-                        key={item.key}
-                        className="rounded bg-white border border-amber-200 p-2.5 flex items-start justify-between gap-2 text-xs"
-                      >
-                        <div>
-                          <div className="font-display font-bold text-sky-900 tabular-nums">
-                            {item.partNumber}
-                          </div>
-                          <div className="text-slate-800 mt-0.5">
-                            {item.description}
-                          </div>
-                        </div>
-                        {returnTo && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleUseExistingPart(item.key, item.partNumber)
-                            }
-                            className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-semibold shrink-0"
-                          >
-                            Use existing
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                  <label className="flex items-center gap-2 pt-1 text-xs font-semibold text-amber-950 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={confirmedNotDuplicate}
-                      onChange={(e) =>
-                        setConfirmedNotDuplicate(e.target.checked)
-                      }
-                      className="w-4 h-4 accent-[#dc2626]"
-                    />
-                    <span>
-                      I checked these existing parts — this component still
-                      needs a new part number.
-                    </span>
-                  </label>
-                </div>
+                renderSuggestions(magicMatches)
               )}
             </div>
           )}
@@ -689,6 +667,7 @@ export default function CreatePartNumberPage() {
               value={description}
               onChange={(e) => {
                 setDescription(e.target.value);
+                setConfirmedNotDuplicate(false);
                 setError(null);
               }}
               placeholder="e.g., ROOMETTE CURTAIN BRACKET, UPPER WINDOW, SST, 4 X 2 IN"
@@ -699,6 +678,8 @@ export default function CreatePartNumberPage() {
               context (not just &ldquo;Washer, 1/4&rdquo;).
             </p>
           </div>
+
+          {descriptionMatches.length > 0 && renderSuggestions(descriptionMatches)}
 
           {/* OEM / VIA / Supplier reference (optional enhancement from Slide 3) */}
           <div>

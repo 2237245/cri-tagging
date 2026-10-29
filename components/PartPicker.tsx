@@ -35,6 +35,7 @@ interface PartPickerProps {
   onOpenManualView?: () => void;
   onContinue: () => void;
   continueLabel: string;
+  allowNewParts?: boolean;
 }
 
 export function PartPicker({
@@ -49,6 +50,7 @@ export function PartPicker({
   onOpenManualView,
   onContinue,
   continueLabel,
+  allowNewParts = true,
 }: PartPickerProps) {
   const { catalogueItems } = useDemoStore();
   const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
@@ -396,7 +398,7 @@ export function PartPicker({
             No catalogue parts matched &ldquo;{searchQuery}&rdquo;
           </div>
           <p className="text-xs text-slate-600 mb-3">
-            Create a new CAD part number, clear the search, or enter a manual description.
+            {allowNewParts ? "Create a new CAD part number, clear the search, or enter a manual description." : "Try a different search or go back to change the origin."}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <button
@@ -406,7 +408,7 @@ export function PartPicker({
             >
               Clear search
             </button>
-            <Link
+            {allowNewParts && <Link
               href={`/parts/new?returnTo=/add/parts${
                 searchQuery.trim()
                   ? `&q=${encodeURIComponent(searchQuery.trim())}`
@@ -416,8 +418,8 @@ export function PartPicker({
             >
               <FilePlus2 className="w-3.5 h-3.5" />
               <span>Create part number</span>
-            </Link>
-            <button
+            </Link>}
+            {allowNewParts && <button
               type="button"
               onClick={() => {
                 if (onOpenManualView) {
@@ -429,7 +431,7 @@ export function PartPicker({
               className="px-3.5 py-2 rounded bg-[#dc2626] text-white text-xs font-semibold hover:bg-[#b91c1c]"
             >
               Add manual
-            </button>
+            </button>}
           </div>
         </div>
       ) : (
@@ -526,7 +528,7 @@ export function PartPicker({
       )}
 
       {/* Manual description prompt or create part number (S06-M) */}
-      <div className="rounded-lg bg-white border border-slate-200 p-3.5">
+      {allowNewParts && <div className="rounded-lg bg-white border border-slate-200 p-3.5">
         {!inlineManualOpen ? (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="text-xs text-slate-700">
@@ -612,7 +614,7 @@ export function PartPicker({
             </div>
           </form>
         )}
-      </div>
+      </div>}
 
       {/* Primary Continue CTA */}
       <div className="pt-2">

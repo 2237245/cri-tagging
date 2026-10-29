@@ -33,7 +33,7 @@ export default function AddListPage() {
     }));
   }
 
-  return <AppShell title="Add a list" subtitle="Select existing parts, then give them a shared place on the car." backHref="/add" focusedForm stepIndicator="1 of 4 · Parts" stepProgress={1} stepCount={4}>
+  return <AppShell title="Add a list" subtitle="Select existing parts, then give them a shared place on the car." backHref="/add" focusedForm stepIndicator="1 of 3 · Parts" stepProgress={1} stepCount={3}>
     <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4">
       <label htmlFor="list-car" className="block text-sm font-bold mb-2">Car</label>
       <select id="list-car" value={origin.carNumber} onChange={(e) => {
@@ -71,14 +71,9 @@ export default function AddListPage() {
       })}
       {!shown.length && <p className="p-5 bg-white text-sm text-slate-600">No matching catalogue parts.</p>}
     </div>
-    <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4">
-      <h2 className="text-sm font-bold mb-3">How should these parts be tagged?</h2>
-      <div className="grid grid-cols-2 gap-2">
-        {(["individual", "box"] as const).map((type) => <button key={type} aria-pressed={draft.recordType === type} onClick={() => startOrUpdateNewEntryDraft(() => ({ ...draft, recordType: type }))} className={`p-3 rounded border text-left ${draft.recordType === type ? "bg-slate-900 border-slate-900 text-white" : "border-slate-300"}`}><strong className="block text-sm">{type === "individual" ? "Separate parts" : "One box"}</strong><span className="block text-xs mt-1">{type === "individual" ? "One label per part" : "One label for all contents"}</span></button>)}
-      </div>
-    </section>
+    <p className="text-sm text-slate-600 mb-4">Each selected part gets its own tag and label. To label one box, use Box identification.</p>
     <button disabled={!contents.length || !origin.carNumber} onClick={() => {
-      startOrUpdateNewEntryDraft(() => ({ ...draft, stage: "origin" }));
+      startOrUpdateNewEntryDraft(() => ({ ...draft, recordType: "individual", stage: "origin" }));
       router.push("/add/origin");
     }} className="w-full rounded bg-red-600 hover:bg-red-700 disabled:bg-slate-300 text-white text-sm font-semibold p-3">Choose shared location</button>
   </AppShell>;

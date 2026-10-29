@@ -140,6 +140,21 @@ export const MAIN_LOCATION_TOKENS: Record<MainLocation, string> = {
 // 323 car rows grouped by part number; 19 car-0 supply rows excluded.
 // Trim outer whitespace in part numbers; preserve descriptions and car membership.
 export const CATALOGUE_ITEMS: CatalogueItem[] = [
+  // Fictional catalogue examples for the duplicate-suggestion demo.
+  {
+    key: "DEMO-VALVE-SST",
+    partNumber: "DEMO-380-0001",
+    description: "BALL VALVE, SST, 3 IN — Sample part",
+    fullDescription: "BALL VALVE, SST, 3 IN — Fictional example for the duplicate-suggestion demo",
+    cars: ["8201"],
+  },
+  {
+    key: "DEMO-VALVE-BRASS",
+    partNumber: "DEMO-380-0002",
+    description: "BALL VALVE, BRASS, 1 IN — Sample part",
+    fullDescription: "BALL VALVE, BRASS, 1 IN — Fictional example for the duplicate-suggestion demo",
+    cars: ["8201"],
+  },
   {
     "key": "BOM-001",
     "partNumber": "M-380-2348-U",
@@ -869,6 +884,9 @@ export const ALL_STATUSES: RecordStatus[] = [
   "Pending",
   "Stored",
   "P22-Storage",
+  "P77-Storage",
+  "Salvage-Storage",
+  "Trash-Storage",
   "P22",
   "P77",
   "At CAD Workshop",
