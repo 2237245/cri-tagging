@@ -90,12 +90,7 @@ export function PartPicker({
     }
 
     if (isCatalogueSelected(key)) {
-      const item = carCatalogue.find((c) => c.key === key);
-      setDuplicateNotice(
-        `Already in this box: ${item?.partNumber ?? key} — ${
-          item?.description ?? ""
-        }`
-      );
+      onContentsChange(contents.filter((c) => c.catalogueKey !== key));
       return;
     }
 
@@ -471,7 +466,14 @@ export function PartPicker({
                     </div>
                   </button>
 
-                  <button
+                  {isBox ? <input
+                    type="checkbox"
+                    checked={selected}
+                    disabled={maxReached && !selected}
+                    onChange={() => handleSelectCatalogueItem(item.key)}
+                    aria-label={`Select ${item.partNumber}`}
+                    className="mt-1 w-5 h-5 accent-red-600 shrink-0"
+                  /> : <button
                     type="button"
                     onClick={() => handleSelectCatalogueItem(item.key)}
                     aria-label={
@@ -486,7 +488,7 @@ export function PartPicker({
                     }`}
                   >
                     <Check className="w-3.5 h-3.5" />
-                  </button>
+                  </button>}
                 </div>
 
                 {showExpanded && hasExtra && (
