@@ -2,6 +2,7 @@
   "name": "cri-tagging-demo",
   "version": "0.1.0",
   "private": true,
+  "engines": { "node": "24.x" },
   "scripts": {
     "dev": "WATCHPACK_POLLING=true next dev --hostname 127.0.0.1 --port 3042",
     "build": "next build",
@@ -10,12 +11,18 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.118.0",
     "@zxing/browser": "^0.2.1",
     "lucide-react": "^0.475.0",
     "next": "^15.2.0",
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "tus-js-client": "^4.3.1"
+  },
+  "overrides": {
+    "next": { "postcss": "8.5.32" }
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.0",

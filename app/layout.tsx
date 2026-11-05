@@ -4,6 +4,7 @@ import "./globals.css";
 import { DemoStoreProvider } from "@/lib/store";
 import { Suspense } from "react";
 import { RoleGate } from "@/components/RoleGate";
+import { FeedbackRecorder } from "@/components/FeedbackRecorder";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -29,7 +30,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <body>
-        <DemoStoreProvider><Suspense fallback={null}><RoleGate>{children}</RoleGate></Suspense></DemoStoreProvider>
+        <DemoStoreProvider>
+          <Suspense fallback={null}><RoleGate>{children}</RoleGate></Suspense>
+          <FeedbackRecorder />
+        </DemoStoreProvider>
       </body>
     </html>
   );
