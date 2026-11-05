@@ -154,13 +154,13 @@ export default function ReferenceDataPage() {
           <h2 className="font-display font-bold text-base text-slate-900">
             Parts catalogue ({catalogueItems.length})
           </h2>
-          <Link
+          {canReview && <Link
             href="/parts/new?returnTo=/reference"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-semibold transition"
           >
             <FilePlus2 className="w-3.5 h-3.5" />
             <span>Create part number</span>
-          </Link>
+          </Link>}
         </div>
         <p className="text-xs text-slate-600 mb-3">
           Curated demonstration catalogue entries and any new part numbers

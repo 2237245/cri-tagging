@@ -601,6 +601,7 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
   const createCataloguePart = useCallback(
     (input: CreatePartNumberInput): CatalogueItem | null => {
       const prev = stateRef.current;
+      if (prev.role !== "Reviewer") return null;
       const existingAll = [...(prev.customParts ?? []), ...CATALOGUE_ITEMS];
       const normalizedPN = input.partNumber.trim().toUpperCase();
       if (

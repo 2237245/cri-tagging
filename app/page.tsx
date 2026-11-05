@@ -180,7 +180,7 @@ export default function HomePage() {
           <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
         </Link>
 
-        <Link
+        {canReview && <Link
           href="/parts/new"
           className="w-full text-left rounded-lg bg-white hover:bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-3 transition"
         >
@@ -205,7 +205,7 @@ export default function HomePage() {
             </div>
           </div>
           <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
-        </Link>
+        </Link>}
       </section>
 
       <DraftConflictModal

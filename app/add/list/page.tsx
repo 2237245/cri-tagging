@@ -11,7 +11,7 @@ import { CarName, ContentEntry, NewEntryDraft } from "@/lib/types";
 
 export default function AddListPage() {
   const router = useRouter();
-  const { activeDraft, catalogueItems, startOrUpdateNewEntryDraft } = useDemoStore();
+  const { activeDraft, catalogueItems, canReview, startOrUpdateNewEntryDraft } = useDemoStore();
   const [query, setQuery] = useState("");
   const draft: NewEntryDraft = activeDraft?.kind === "new-entry" && activeDraft.isList ? activeDraft : {
     kind: "new-entry", recordType: "individual", isList: true, stage: "list",
@@ -50,10 +50,10 @@ export default function AddListPage() {
     </section>
     <div className="flex justify-between items-center mb-2">
       <label htmlFor="list-search" className="block text-sm font-bold">Find catalogue parts</label>
-      <Link href={`/parts/new?returnTo=/add/list${query.trim() ? `&q=${encodeURIComponent(query.trim())}` : ""}`} className="inline-flex items-center gap-1 text-xs font-bold text-[#dc2626] hover:underline">
+      {canReview && <Link href={`/parts/new?returnTo=/add/list${query.trim() ? `&q=${encodeURIComponent(query.trim())}` : ""}`} className="inline-flex items-center gap-1 text-xs font-bold text-[#dc2626] hover:underline">
         <FilePlus2 className="w-3.5 h-3.5" />
         <span>Create part number</span>
-      </Link>
+      </Link>}
     </div>
     <input id="list-search" type="search" placeholder="Part number or description" value={query} onChange={(e) => setQuery(e.target.value)} className="w-full rounded border border-slate-300 bg-white p-3 text-sm mb-3" />
     <div className="flex justify-between items-center mb-3 text-xs text-slate-600">

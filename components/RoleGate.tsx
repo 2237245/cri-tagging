@@ -39,6 +39,7 @@ export function RoleGate({ children }: { children: React.ReactNode }) {
   const [, section, id, action] = pathname.split("/");
   const isPending = section === "records" && getRecordById(id)?.status === "Pending";
   const blocked = role === "Operator" && (
+    pathname === "/parts/new" ||
     (pathname === "/records" && (params.get("queue") === "pending" || params.get("status") === "Pending")) ||
     (section === "records" && action === "check") ||
     (isPending && ["destination", "storage", "repair", "confirm", "update", "reinstall"].includes(action))
@@ -46,7 +47,9 @@ export function RoleGate({ children }: { children: React.ReactNode }) {
   if (blocked) return (
     <AppShell title="Reviewer access" backHref="/">
       <div className="rounded-lg border border-slate-200 bg-white p-6 space-y-4">
-        <p className="text-sm text-slate-700">Only a Reviewer can check identification and route Pending records. Log out and choose Reviewer to try this step.</p>
+        <p className="text-sm text-slate-700">{pathname === "/parts/new"
+          ? "Only a Reviewer can create CAD part numbers. Log out and choose Reviewer to try this step."
+          : "Only a Reviewer can check identification and route Pending records. Log out and choose Reviewer to try this step."}</p>
         <Link href="/records" className="text-sm font-semibold text-red-600">Back to records</Link>
       </div>
     </AppShell>
