@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Box, ChevronRight, Tag, RotateCcw } from "lucide-react";
+import { Box, ChevronRight, Layers, Tag, RotateCcw } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useDemoStore } from "@/lib/store";
 import { ContentEntry, RecordType } from "@/lib/types";
@@ -79,7 +79,7 @@ export default function AddChooseTypePage() {
   return (
     <AppShell
       title="What are you identifying?"
-      subtitle="Create a part tag, a box tag, or labels for a list of parts."
+      subtitle="Generate a consolidated BOM from Mother / Child IDs, or tag a box or single part."
       backHref="/"
       focusedForm
     >
@@ -121,17 +121,32 @@ export default function AddChooseTypePage() {
       )}
 
       <div className="flex flex-col gap-3">
-        <button type="button" onClick={() => {
-          startOrUpdateNewEntryDraft(() => ({
-            kind: "new-entry", isList: true, recordType: "individual", stage: "list",
-            origin: { carName: "", carNumber: "", mainLocation: "", subLocation: "", level3: "" }, contents: [],
-          }));
-          router.push("/add/list");
-        }} className="w-full text-left rounded-lg bg-white hover:bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            router.push("/add/bom");
+          }}
+          className="w-full text-left rounded-lg bg-white hover:bg-red-50/40 border-2 border-[#dc2626] p-4 flex items-center justify-between gap-3 shadow-xs transition"
+        >
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0"><Tag className="w-5 h-5 text-emerald-700" /></div>
-            <div><div className="font-bold">Add a list</div><div className="text-sm text-slate-600 mt-0.5">Select catalogue parts and print their labels together.</div></div>
-          </div><ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
+            <div className="w-11 h-11 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center shrink-0">
+              <Layers className="w-5 h-5 text-[#dc2626]" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-display font-bold text-base text-slate-900">
+                  BOM by Mother / Child ID
+                </span>
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-red-100 text-[#dc2626]">
+                  Structured BOM
+                </span>
+              </div>
+              <div className="text-sm text-slate-600 mt-0.5">
+                Select Car &amp; Mother ID, choose Child IDs if applicable, and print the consolidated BOM &amp; tags.
+              </div>
+            </div>
+          </div>
+          <ChevronRight className="w-5 h-5 text-[#dc2626] shrink-0" />
         </button>
         <button
           type="button"

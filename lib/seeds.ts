@@ -128,12 +128,19 @@ export const ORIGIN_TREE: OriginNode[] = [
 
 export const MAIN_LOCATION_TOKENS: Record<MainLocation, string> = {
   "Water Tank": "WT-A",
+  "Water Tank Casing": "WT-C",
   "Bedroom A": "BR-A",
+  "Bedroom B": "BR-B",
   "Double Berth 1": "DB-1",
   "Roomette 1": "RO-1",
   "Roomette 2": "RO-2",
   "Roomette 7": "RO-7",
+  "Women's Washroom": "WW-0",
+  "Electrical Locker": "EL-0",
   "Battery Box": "BB-A",
+  "HVAC Overhead Unit": "HV-O",
+  "Retention Tank": "RT-0",
+  "Sewage Piping Covers": "SP-0",
 };
 
 // Copied from tracking-system-v20-copy.xlsm, BOM!A2:D343.
@@ -986,6 +993,8 @@ export function formatOriginLocationOnly(origin: {
   mainLocation: string;
   subLocation?: string;
   level3?: string;
+  motherId?: string;
+  childId?: string;
 }): string {
   const segments = [origin.mainLocation];
   if (origin.subLocation && origin.subLocation !== "Not specified") {
@@ -994,7 +1003,15 @@ export function formatOriginLocationOnly(origin: {
   if (origin.level3 && origin.level3 !== "Not specified") {
     segments.push(origin.level3);
   }
-  return segments.filter(Boolean).join(" / ");
+  const base = segments.filter(Boolean).join(" / ");
+  const ids = [
+    origin.motherId ? `Mother ID ${origin.motherId}` : "",
+    origin.childId ? `Child ID ${origin.childId}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  if (base && ids) return `${base} (${ids})`;
+  return base || ids;
 }
 
 export function formatOriginSummary(origin: OriginSelection | TrackingRecord["origin"]): string {
@@ -1432,7 +1449,10 @@ export function searchAndFilterRecords(
       const carMatch =
         record.origin.carName.toLowerCase().includes(q) ||
         record.origin.carNumber.toLowerCase().includes(q) ||
-        `${record.origin.carName} ${record.origin.carNumber}`.toLowerCase().includes(q);
+        `${record.origin.carName} ${record.origin.carNumber}`.toLowerCase().includes(q) ||
+        record.origin.mainLocation.toLowerCase().includes(q) ||
+        (record.origin.motherId && record.origin.motherId.toLowerCase().includes(q)) ||
+        (record.origin.childId && record.origin.childId.toLowerCase().includes(q));
 
       const matchedEntry = record.contents.find(
         (c) =>
@@ -1464,7 +1484,7 @@ interface CompactSnapshot {
   i: string; // id
   c: string; // code
   t: "i" | "b"; // type
-  o: [CarName, CarNumber, MainLocation, string, string]; // origin tuple
+  o: [CarName, CarNumber, MainLocation, string, string, string?, string?]; // origin tuple
   k: Array<{ k?: string; m?: string; p?: string; d?: string }>; // contents: catalogue key or manual description
   s: RecordStatus;
   qa?: string;
@@ -1521,10 +1541,12 @@ export function encodeRecordSnapshot(record: TrackingRecord): string {
       record.origin.mainLocation,
       record.origin.subLocation || "",
       record.origin.level3 || "",
+      record.origin.motherId || "",
+      record.origin.childId || "",
     ],
     k: record.contents.map((entry) =>
       entry.kind === "catalogue" && entry.catalogueKey
-        ? entry.catalogueKey.startsWith("CUS-")
+        ? entry.catalogueKey.startsWith("CUS-") || !CATALOGUE_BY_KEY[entry.catalogueKey]
           ? { k: entry.catalogueKey, p: entry.partNumber, d: entry.description }
           : { k: entry.catalogueKey }
         : { m: entry.description }
@@ -1563,7 +1585,7 @@ export function decodeRecordSnapshot(encoded: string): TrackingRecord | null {
     if (!snap || snap.v !== 1 || !snap.i || !snap.c || !Array.isArray(snap.o) || !Array.isArray(snap.k)) {
       return null;
     }
-    const [carName, carNumber, mainLocation, subLocation, level3] = snap.o;
+    const [carName, carNumber, mainLocation, subLocation, level3, motherId, childId] = snap.o;
     if (!carName || !carNumber || !mainLocation) return null;
 
     const contents: ContentEntry[] = snap.k.map((item, idx) => {
@@ -1625,6 +1647,8 @@ export function decodeRecordSnapshot(encoded: string): TrackingRecord | null {
         mainLocation,
         subLocation: subLocation ?? "",
         level3: level3 ?? "",
+        motherId: motherId || undefined,
+        childId: childId || undefined,
       },
       contents,
       status: snap.s,

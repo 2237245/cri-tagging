@@ -10,6 +10,7 @@ import {
   formatOriginSummary,
   ORIGIN_TREE,
 } from "@/lib/seeds";
+import { findMotherIdForOrigin } from "@/lib/bom-hierarchy";
 import {
   CarName,
   CarNumber,
@@ -135,6 +136,8 @@ export default function AddOriginPage() {
         mainLocation: newMain,
         subLocation: "",
         level3: "",
+        motherId: findMotherIdForOrigin(origin.carName, newMain),
+        childId: undefined,
       },
       contents
     );
@@ -323,11 +326,18 @@ export default function AddOriginPage() {
               className="w-full h-11 px-3 rounded bg-white border border-slate-300 text-sm text-slate-900 disabled:bg-slate-100 disabled:text-slate-400"
             >
               <option value="">Select main location...</option>
-              {ORIGIN_TREE.map((node) => (
-                <option key={node.mainLocation} value={node.mainLocation}>
-                  {node.mainLocation}
-                </option>
-              ))}
+              {ORIGIN_TREE.map((node) => {
+                const linkedMother = findMotherIdForOrigin(
+                  origin.carName,
+                  node.mainLocation
+                );
+                return (
+                  <option key={node.mainLocation} value={node.mainLocation}>
+                    {node.mainLocation}
+                    {linkedMother ? ` (Mother ID ${linkedMother})` : ""}
+                  </option>
+                );
+              })}
             </select>
             {errors.mainLocation && (
               <p className="text-xs font-semibold text-red-600 mt-1">

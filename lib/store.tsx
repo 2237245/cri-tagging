@@ -11,9 +11,11 @@ import React, {
 } from "react";
 import {
   ActiveDraft,
+  CarName,
   CarNumber,
   CatalogueItem,
   DemoRole,
+  MainLocation,
   NewEntryDraft,
   OriginSelection,
   RepairDetails,
@@ -60,6 +62,19 @@ export interface CreatePartNumberInput {
   dnbType: string;
 }
 
+export interface CommitBomInput {
+  carName: CarName;
+  carNumber: CarNumber;
+  mainLocation: MainLocation;
+  motherId: string;
+  items: Array<{
+    partNumber: string;
+    description: string;
+    subLocation?: string;
+    childId?: string;
+  }>;
+}
+
 interface FlashBanner {
   id: number;
   text: string;
@@ -99,6 +114,13 @@ interface DemoStoreContextValue {
   discardActiveDraft: () => void;
   // Final commit actions
   commitNewEntryDraft: () => TrackingRecord[];
+  commitBomEntries: (input: CommitBomInput) => TrackingRecord[];
+  previewBomTrackingCodes: (
+    carName: CarName,
+    carNumber: CarNumber,
+    mainLocation: MainLocation,
+    count: number
+  ) => string[];
   commitRoutingDraft: () => TrackingRecord | null;
   commitStorageEdit: (
     recordId: string,
@@ -346,6 +368,119 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     }));
     return created;
   }, [applyNextState]);
+
+  const previewBomTrackingCodes = useCallback(
+    (
+      carName: CarName,
+      carNumber: CarNumber,
+      mainLocation: MainLocation,
+      count: number
+    ): string[] => {
+      const prev = stateRef.current;
+      const codes: string[] = [];
+      const simulated: TrackingRecord[] = [...prev.records];
+      let sequence = prev.nextSequence;
+      for (let i = 0; i < count; i += 1) {
+        const suffix = getNextAvailableSuffix(simulated, sequence);
+        sequence = suffix + 1;
+        const code = generateTrackingCode(
+          "individual",
+          carName,
+          carNumber,
+          mainLocation,
+          suffix
+        );
+        codes.push(code);
+        simulated.push({ code } as TrackingRecord);
+      }
+      return codes;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [state.records, state.nextSequence]
+  );
+
+  const commitBomEntries = useCallback(
+    (input: CommitBomInput): TrackingRecord[] => {
+      const prev = stateRef.current;
+      if (!prev.role || !input.items.length) return [];
+      const today = getTodayISO();
+      const maxSort = Math.max(
+        120,
+        ...prev.records.map((r) => r.updatedSortOrder)
+      );
+      const created: TrackingRecord[] = [];
+      let sequence = prev.nextSequence;
+
+      input.items.forEach((item, idx) => {
+        const suffix = getNextAvailableSuffix(
+          [...prev.records, ...created],
+          sequence
+        );
+        sequence = suffix + 1;
+        const existingCat = CATALOGUE_ITEMS.find(
+          (c) =>
+            c.partNumber.trim().toUpperCase() ===
+            item.partNumber.trim().toUpperCase()
+        );
+        const catKey =
+          existingCat?.key ?? `BOMH-${item.partNumber}-${idx + 1}`;
+        created.push({
+          id: `REC-${crypto.randomUUID()}`,
+          code: generateTrackingCode(
+            "individual",
+            input.carName,
+            input.carNumber,
+            input.mainLocation,
+            suffix
+          ),
+          type: "individual",
+          origin: {
+            carName: input.carName,
+            carNumber: input.carNumber,
+            mainLocation: input.mainLocation,
+            subLocation: item.subLocation ?? "",
+            level3: "",
+            motherId: input.motherId,
+            childId: item.childId,
+          },
+          contents: [
+            {
+              id: `cat-${catKey}-${idx}`,
+              kind: "catalogue",
+              catalogueKey: catKey,
+              partNumber: item.partNumber,
+              description: item.description,
+              fullDescription: item.description,
+            },
+          ],
+          status: "Pending",
+          createdAt: today,
+          createdBy: prev.role!,
+          updatedAt: today,
+          updatedSortOrder: maxSort + created.length + 1,
+          updatedBy: prev.role!,
+          locallyModified: true,
+        });
+      });
+
+      applyNextState((s) => ({
+        ...s,
+        records: [...created, ...s.records],
+        activeDraft: null,
+        nextSequence: sequence,
+        lastUsedOrigin: {
+          carName: input.carName,
+          carNumber: input.carNumber,
+          mainLocation: input.mainLocation,
+          subLocation: "",
+          level3: "",
+          motherId: input.motherId,
+        },
+      }));
+      return created;
+    },
+    [applyNextState]
+  );
 
   const commitRoutingDraft = useCallback((): TrackingRecord | null => {
     const prev = stateRef.current;
@@ -706,6 +841,8 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       startOrUpdateRoutingDraft,
       discardActiveDraft,
       commitNewEntryDraft,
+      commitBomEntries,
+      previewBomTrackingCodes,
       commitRoutingDraft,
       commitStorageEdit,
       commitRepairEdit,
@@ -731,6 +868,8 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       startOrUpdateRoutingDraft,
       discardActiveDraft,
       commitNewEntryDraft,
+      commitBomEntries,
+      previewBomTrackingCodes,
       commitRoutingDraft,
       commitStorageEdit,
       commitRepairEdit,

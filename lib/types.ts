@@ -5,12 +5,19 @@ export type DemoRole = "Operator" | "Reviewer";
 
 export type MainLocation =
   | "Water Tank"
+  | "Water Tank Casing"
   | "Bedroom A"
+  | "Bedroom B"
   | "Double Berth 1"
   | "Roomette 1"
   | "Roomette 2"
   | "Roomette 7"
-  | "Battery Box";
+  | "Women's Washroom"
+  | "Electrical Locker"
+  | "Battery Box"
+  | "HVAC Overhead Unit"
+  | "Retention Tank"
+  | "Sewage Piping Covers";
 
 export type RecordType = "individual" | "box";
 
@@ -37,6 +44,8 @@ export interface OriginSelection {
   mainLocation: MainLocation | "";
   subLocation: string; // "" means Not specified
   level3: string; // "" means Not specified
+  motherId?: string;
+  childId?: string;
 }
 
 export interface CatalogueItem {
@@ -102,6 +111,8 @@ export interface TrackingRecord {
     mainLocation: MainLocation;
     subLocation: string;
     level3: string;
+    motherId?: string;
+    childId?: string;
   };
   contents: ContentEntry[];
   status: RecordStatus;

@@ -18,6 +18,7 @@ import {
   ORIGIN_TREE,
   STORAGE_ADDRESSES,
 } from "@/lib/seeds";
+import { getMotherSectionsForCar } from "@/lib/bom-hierarchy";
 import { useDemoStore } from "@/lib/store";
 import { CarName } from "@/lib/types";
 
@@ -87,11 +88,11 @@ export default function ReferenceDataPage() {
         </div>
       </section>
 
-      {/* 2. Origins in car */}
+      {/* 2. Mother & Child IDs + Origins in car */}
       <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4">
         <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
           <h2 className="font-display font-bold text-base text-slate-900">
-            Origins in car
+            Mother &amp; Child IDs ({selectedModel})
           </h2>
           <div className="inline-flex rounded bg-slate-200/80 p-0.5 text-xs font-semibold">
             {(["CHATEAU", "MANOR"] as const).map((m) => (
@@ -111,8 +112,53 @@ export default function ReferenceDataPage() {
           </div>
         </div>
         <p className="text-xs text-slate-600 mb-3">
-          Preloaded location hierarchy for {selectedModel} cars. Sublocation and
-          third level also allow &ldquo;Not specified&rdquo;.
+          Structured Mother IDs and associated Child IDs preloaded for {selectedModel} BOM generation.
+        </p>
+
+        <div className="divide-y divide-slate-200">
+          {getMotherSectionsForCar(selectedModel).map((sec) => (
+            <div key={`${sec.carName}-${sec.motherId}`} className="py-2.5 text-xs">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold text-slate-900 text-sm">
+                  {sec.sectionName}
+                </span>
+                <span className="px-2 py-0.5 rounded bg-slate-900 text-white font-bold tabular-nums">
+                  Mother ID {sec.motherId}
+                </span>
+                <span className="text-slate-500 tabular-nums">
+                  ({sec.sectionCode})
+                </span>
+              </div>
+              <div className="text-slate-600 mt-1">
+                {sec.children.length > 0 ? (
+                  <>
+                    <span className="font-semibold text-slate-700">
+                      Child IDs ({sec.children.length}):
+                    </span>{" "}
+                    {sec.children
+                      .map((c) => `${c.childId} (${c.title})`)
+                      .join(" · ")}
+                  </>
+                ) : (
+                  <span className="text-emerald-800 font-medium">
+                    No Child IDs · Skips directly to consolidated BOM
+                  </span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 2b. Manual Origins in car */}
+      <section className="rounded-lg bg-white border border-slate-200 p-4 mb-4">
+        <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
+          <h2 className="font-display font-bold text-base text-slate-900">
+            Manual tag locations
+          </h2>
+        </div>
+        <p className="text-xs text-slate-600 mb-3">
+          Location hierarchy used for manual single-part or box tagging.
         </p>
 
         <div className="divide-y divide-slate-200">

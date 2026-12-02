@@ -122,7 +122,7 @@ export default function HomePage() {
                 Stripping-P1
               </div>
               <div className="text-xs sm:text-sm text-red-50 mt-0.5">
-                Individual part, box, or list
+                Mother / Child ID BOM, box, or individual part
               </div>
             </div>
           </div>
